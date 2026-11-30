@@ -24,8 +24,9 @@
 # Author: Vatsal Sanjay
 # Organization: CoMPhy Lab, Durham University
 
-# Exit immediately if a command exits with a non-zero status.
-set -e
+# Fail closed: any failing command, unset variable or failing pipeline stage
+# aborts the build with a non-zero exit.
+set -euo pipefail
 
 # Initialize force_rebuild flag
 FORCE_REBUILD=""
@@ -105,22 +106,43 @@ if [ -f "$PROJECT_ROOT/.github/scripts/requirements.txt" ]; then
   PYTHON_RUNNER="$VENV_PYTHON"
 fi
 
+# Generator-owned stamp, rewritten only at the end of a complete build.
+BUILD_STAMP="$DOCS_DIR/.comphy-docs-sanitiser"
+# Per-invocation completion token: generate_docs.py writes it to
+# $COMPHY_DOCS_COMPLETION_FILE only after a complete build. A stamp left by an
+# earlier or concurrent build cannot supply this run's random token.
+COMPLETION_FILE=$(mktemp "${TMPDIR:-/tmp}/comphy-docs-complete.XXXXXX")
+trap 'rm -f "$COMPLETION_FILE"' EXIT
+COMPLETION_TOKEN=$("$PYTHON_RUNNER" -c 'import secrets; print(secrets.token_hex(16))')
+export COMPHY_DOCS_COMPLETION_FILE="$COMPLETION_FILE" COMPHY_DOCS_COMPLETION_TOKEN="$COMPLETION_TOKEN"
+
 # Run the documentation generation script
 log_message "Starting documentation generation..."
+generator_status=0
 if [ -n "$FORCE_REBUILD" ]; then
-  "$PYTHON_RUNNER" "$PYTHON_SCRIPT" --force-rebuild
+  "$PYTHON_RUNNER" "$PYTHON_SCRIPT" --force-rebuild || generator_status=$?
 else
-  "$PYTHON_RUNNER" "$PYTHON_SCRIPT"
+  "$PYTHON_RUNNER" "$PYTHON_SCRIPT" || generator_status=$?
+fi
+if [ "$generator_status" -ne 0 ]; then
+  log_message "Error: generate_docs.py failed (exit $generator_status); docs were not rebuilt."
+  exit 1
+fi
+
+# generate_docs.py can give up without raising (missing Basilisk, failed
+# install, missing template). Only this run's completion token, written just
+# after the generator rewrites its stamp, proves that it finished; otherwise
+# the old pages are still in place.
+if [ ! -f "$BUILD_STAMP" ] || [ "$(cat "$COMPLETION_FILE")" != "$COMPLETION_TOKEN" ]; then
+  log_message "Error: generate_docs.py exited 0 without completing the build (no completion token or no $BUILD_STAMP); docs were not rebuilt."
+  exit 1
 fi
 
 # Clean HTML files to remove empty anchor tags
 # Using fix_empty_anchors.py which is more targeted and preserves icons and other content
 log_message "Cleaning HTML files to remove empty anchor tags..."
-"$PYTHON_RUNNER" "$PROJECT_ROOT/.github/scripts/fix_empty_anchors.py" "$DOCS_DIR"
-
-
-if [ $? -ne 0 ]; then
-    log_message "Documentation generation failed."
+if ! "$PYTHON_RUNNER" "$PROJECT_ROOT/.github/scripts/fix_empty_anchors.py" "$DOCS_DIR"; then
+    log_message "Error: cleaning generated HTML failed."
     exit 1
 fi
 
