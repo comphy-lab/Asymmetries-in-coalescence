@@ -252,7 +252,9 @@
   <script defer src="../assets/js/command-data.js"></script>
   <script defer src="../assets/js/main.js"></script>
   <script defer src="../assets/js/theme-toggle.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script"></script>
+  <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
+  <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
   
   <!-- Optimize page load performance -->
   <script>
@@ -335,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 
@@ -419,6 +422,11 @@
 
 <div class="documentation-section">
 <table class="documentation-files">
+<tr>
+  <td class="file-icon"><span class="file-c"></span></td>
+  <td class="file-link" style="padding-right: 2em;"><a href="burstingBubbleInfiniteRr.c.html" class="doc-link-button">burstingBubbleInfiniteRr.c</a></td>
+  <td class="file-desc">One driver for every infinite-radius-ratio (bursting-bubble) run in this repository, from the near-wall half-space li...</td>
+</tr>
 <tr>
   <td class="file-icon"><span class="file-c"></span></td>
   <td class="file-link" style="padding-right: 2em;"><a href="coalescenceBubble-tag.c.html" class="doc-link-button">coalescenceBubble-tag.c</a></td>

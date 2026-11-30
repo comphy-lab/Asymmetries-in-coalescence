@@ -123,6 +123,22 @@ The `coalescenceBubble-tag.c` file additionally uses `tag.h` for tracking shape 
 ./runParameterSweep.sh --dry-run
 ```
 
+Sweep files are read as data, never executed. Each non-comment line must be
+one of:
+
+- `BASE_CONFIG=<path>`: characters `[A-Za-z0-9._/+-]`, not starting with `-`;
+- `CASE_START=<NNNN>` and `CASE_END=<NNNN>`: integers 1000–9999;
+- `OUTPUT_TEMPLATE=<template>` (optional): characters `[A-Za-z0-9._/+{}-]`,
+  not starting with `-`. Only the `generate_sweep_cases` library function in
+  `src-local/parse_params.sh` uses it (`{name}` becomes the value of
+  `SWEEP_name`); the launchers accept and ignore it;
+- `SWEEP_<name>=<v1>,<v2>,...`: `<name>` is an identifier other than `CaseNo`;
+  each value uses `[A-Za-z0-9._+-]` and may start with `-` only before a digit
+  or `.` (e.g. `-1.5`).
+
+Any other line is rejected before cases are generated, in both the local and
+the cluster launchers.
+
 ```bash
 # Run all combinations (serial)
 ./runParameterSweep.sh sweep.params

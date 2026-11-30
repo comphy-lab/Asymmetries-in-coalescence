@@ -59,20 +59,20 @@
       --color-primary: #0066cc;
       --color-secondary: #036;
       --color-accent: #0099ff;
-
+      
       /* UI elements */
       --color-header-bg: #f5f5f5;
       --color-footer-bg: #2d2e33;
       --color-border: #e0e0e0;
       --color-input-bg: #f9f9f9;
-
+      
       /* Component colors */
       --color-preloader-bg: #ffffff;
       --color-loader: #0066cc;
       --color-card-bg: #ffffff;
       --color-code-bg: #f5f5f5;
     }
-
+    
     /* Dark theme variables applied via media query when JS is disabled */
     @media (prefers-color-scheme: dark) {
       :root:not(.theme-set) {
@@ -82,13 +82,13 @@
         --color-primary: #4d9fff;
         --color-secondary: #88ccff;
         --color-accent: #00bfff;
-
+        
         /* UI elements - dark mode */
         --color-header-bg: #121212;
         --color-footer-bg: #121212;
         --color-border: #333;
         --color-input-bg: #2d2d2d;
-
+        
         /* Component colors - dark mode */
         --color-preloader-bg: #1a1a1a;
         --color-loader: #4d9fff;
@@ -96,7 +96,7 @@
         --color-code-bg: #2d2d2d;
       }
     }
-
+    
     /* When JS sets the theme explicitly via data attribute */
     [data-theme="dark"] {
       /* Base colors - dark mode */
@@ -105,36 +105,36 @@
       --color-primary: #4d9fff;
       --color-secondary: #88ccff;
       --color-accent: #00bfff;
-
+      
       /* UI elements - dark mode */
       --color-header-bg: #121212;
       --color-footer-bg: #121212;
       --color-border: #333;
       --color-input-bg: #2d2d2d;
-
+      
       /* Component colors - dark mode */
       --color-preloader-bg: #1a1a1a;
       --color-loader: #4d9fff;
       --color-card-bg: #222;
       --color-code-bg: #2d2d2d;
     }
-
+    
     /* Prevent transition flashes during initial load */
     html:not(.transitions-enabled) * {
       transition: none !important;
     }
-
+    
     /* Apply theme to preloader and early elements */
     #preloader {
       background-color: var(--color-preloader-bg);
       color: var(--color-text);
     }
-
+    
     #loader {
       border-color: var(--color-loader);
       border-top-color: transparent;
     }
-
+    
     /* Noscript warning */
     .noscript-warning {
       background-color: var(--color-primary);
@@ -147,7 +147,7 @@
       right: 0;
       z-index: 1000;
     }
-
+    
     /* Theme indicator for no-JS */
     .theme-indicator {
       padding: 5px 10px;
@@ -156,12 +156,12 @@
       color: var(--color-text);
       text-align: center;
     }
-
+    
     /* Hide JS-only elements when no JS */
     .no-js .js-only {
       display: none !important;
     }
-
+    
     /* Show no-JS alternatives */
     .js .no-js-only {
       display: none !important;
@@ -172,7 +172,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="base-url" content="..">
   <title>src-local/two-phase-tag.h | Asymmetries-in-coalescence</title>
-
+  
   <!-- Critical CSS for fastest paint -->
   <style>
       .s-intro__title {
@@ -182,19 +182,19 @@
       .s-header {
           visibility: visible;
       }
-
+      
       /* Ensure theme toggle properly styled immediately */
       .theme-toggle {
           background-color: var(--color-background);
           color: var(--color-text);
       }
-
+      
       /* Control SVG visibility based on theme */
       [data-theme="dark"] .theme-toggle-icon.sun,
       :root:not([data-theme="dark"]) .theme-toggle-icon.moon {
           display: block;
       }
-
+      
       [data-theme="dark"] .theme-toggle-icon.moon,
       :root:not([data-theme="dark"]) .theme-toggle-icon.sun {
           display: none;
@@ -252,8 +252,10 @@
   <script defer src="../assets/js/command-data.js"></script>
   <script defer src="../assets/js/main.js"></script>
   <script defer src="../assets/js/theme-toggle.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script"></script>
-
+  <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
+  <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
+  
   <!-- Optimize page load performance -->
   <script>
     // Preconnect to critical domains
@@ -261,21 +263,21 @@
       'https://cdnjs.cloudflare.com',
       'https://cdn.jsdelivr.net'
     ];
-
+    
     preconnectDomains.forEach(domain => {
       const link = document.createElement('link');
       link.rel = 'preconnect';
       link.href = domain;
       link.crossOrigin = 'anonymous';
       document.head.appendChild(link);
-
+      
       // Also add DNS prefetch as fallback
       const dnsLink = document.createElement('link');
       dnsLink.rel = 'dns-prefetch';
       dnsLink.href = domain;
       document.head.appendChild(dnsLink);
     });
-
+    
     // Detect when document is fully loaded to remove preloader
     window.addEventListener('load', function() {
       const preloader = document.getElementById('preloader');
@@ -302,11 +304,11 @@
         document.head.appendChild(link);
         return link;
       }
-
+      
       // Check if we're on localhost
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         // Use hardcoded version numbers for reliable loading
-
+        
         // Load Font Awesome using multiple CDNs to maximize reliability for local development
         loadStylesheet('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css');
         // Backup CDN if the first one fails
@@ -327,7 +329,7 @@
       // Mark page as JS-enabled and manage transitions
       document.documentElement.classList.remove('no-js');
       document.documentElement.classList.add('js');
-
+      
       // Allow CSS transitions after initial load to prevent transition flashes
       window.addEventListener('DOMContentLoaded', () => {
           setTimeout(() => {
@@ -335,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -418,103 +421,82 @@ window.baseDomain = "https://comphy-lab.org/Asymmetries-in-coalescence";
 
         <!-- Main content -->
         <main class="content">
-
+            
             <div class="page-content">
-
+                
                                 <h1 class="page-title">src-local/two-phase-tag.h</h1>
-
-
+                
+                                
                                 <div class="raw-file-button-container">
                     <a href="https://github.com/comphy-lab/Asymmetries-in-coalescence/raw/main/src-local/two-phase-tag.h" class="raw-file-button" target="_blank" rel="noopener noreferrer">
                         <i class="fa-brands fa-github"></i> See raw file
                     </a>
                 </div>
+                
+                <h1 id="two-phase-interfacial-flows-with-interface-tagging">Two-phase
+Interfacial Flows with Interface Tagging</h1>
+<p>This file extends the standard <a href="two-phase.h" rel="noopener noreferrer">two-phase.h</a>
+setup for flows of two fluids separated by an interface. It is typically
+used in combination with a <a href="navier-stokes/centered.h" rel="noopener noreferrer">Navier-Stokes solver</a>.</p>
+<h2 id="overview">Overview</h2>
+<p>The interface between the fluids is tracked with a Volume-Of-Fluid
+method. The volume fraction in fluid 1 is <span class="math inline">\(f=1\)</span> and <span class="math inline">\(f=0\)</span> in fluid 2. The densities and dynamic
+viscosities for fluid 1 and 2 are <code>rho1</code>, <code>mu1</code>,
+<code>rho2</code>, <code>mu2</code>, respectively.</p>
+<h2 id="interface-fields">Interface Fields</h2>
+<p>This header declares <strong>two</strong> VOF fields:</p>
+<ul>
+<li><p><code>f[]</code>: The primary VOF field used for all physical
+calculations (density, viscosity, surface tension). This is the field
+that appears in the Navier-Stokes equations.</p></li>
+<li><p><code>ftag[]</code>: A secondary VOF field used <strong>only for
+tracking purposes</strong>. This field can be manipulated (e.g.,
+filtered with <code>tag.h</code> to remove satellite droplets) without
+affecting the physical simulation.</p></li>
+</ul>
+<h2 id="typical-usage">Typical Usage</h2>
+<p>In <code>coalescenceBubble-tag.c</code>, the <code>ftag</code> field
+is used with connected component analysis (<code>tag.h</code>) to
+identify and track only the main bubble, filtering out small satellite
+droplets that may form during coalescence.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">// In main():</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>f<span class="op">.</span>sigma <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span>      <span class="co">// Physical surface tension</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>ftag<span class="op">.</span>sigma <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>   <span class="co">// No surface tension (tracking only)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">// In logging event:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>foreach<span class="op">()</span> ftag<span class="op">[]</span> <span class="op">=</span> f<span class="op">[];</span>           <span class="co">// Copy current interface</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">// ... apply tag() filtering to ftag ...</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">// ... compute diagnostics using ftag (filtered) ...</span></span></code></pre></div></div>
+<h2 id="when-to-use-this-vs-standard-two-phase.h">When to Use This vs
+Standard two-phase.h</h2>
+<ul>
+<li><p>Use <strong>two-phase.h</strong> for most simulations where you
+only need to track a single interface and don’t need satellite droplet
+filtering.</p></li>
+<li><p>Use <strong>two-phase-tag.h</strong> when you need to:</p>
+<ul>
+<li>Filter out satellite droplets for cleaner diagnostics</li>
+<li>Track multiple disconnected regions separately</li>
+<li>Compute geometric measurements on only the main fluid body</li>
+</ul></li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="two-phase.h" rel="noopener noreferrer">Two-phase interfacial flows</a></li>
+<li><a href="two-phase-clsvof.h" rel="noopener noreferrer">Two-phase interfacial flows with
+coupled VOF and levelset</a></li>
+<li><a href="two-phase-levelset.h" rel="noopener noreferrer">Two-phase interfacial flows with
+levelset</a></li>
+<li><a href="tag.h" rel="noopener noreferrer">Connected component analysis</a></li>
+</ul>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="https://basilisk.fr/src/vof.h" title="Link to Basilisk source for vof.h" rel="noopener noreferrer"><span class="im">"vof.h"</span></a><span class="pp"></span></span></code></pre></div></div>
+<h2 id="vof-field-declarations">VOF Field Declarations</h2>
+<p>Both fields are added to the <code>interfaces</code> list for proper
+advection and refinement handling by the VOF solver.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>scalar f<span class="op">[],</span> ftag<span class="op">[],</span> <span class="op">*</span> interfaces <span class="op">=</span> <span class="op">{</span>f<span class="op">,</span> ftag<span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="https://basilisk.fr/src/two-phase-generic.h" title="Link to Basilisk source for two-phase-generic.h" rel="noopener noreferrer"><span class="im">"two-phase-generic.h"</span></a></span></code></pre></div></div>
 
-                <h1
-                id="two-phase-interfacial-flows-with-interface-tagging">Two-phase
-                Interfacial Flows with Interface Tagging</h1>
-                <p>This file extends the standard <a
-                href="two-phase.h">two-phase.h</a> setup for flows of
-                two fluids separated by an interface. It is typically
-                used in combination with a <a
-                href="navier-stokes/centered.h">Navier-Stokes
-                solver</a>.</p>
-                <h2 id="overview">Overview</h2>
-                <p>The interface between the fluids is tracked with a
-                Volume-Of-Fluid method. The volume fraction in fluid 1
-                is <span class="math inline">\(f=1\)</span> and <span
-                class="math inline">\(f=0\)</span> in fluid 2. The
-                densities and dynamic viscosities for fluid 1 and 2 are
-                <code>rho1</code>, <code>mu1</code>, <code>rho2</code>,
-                <code>mu2</code>, respectively.</p>
-                <h2 id="interface-fields">Interface Fields</h2>
-                <p>This header declares <strong>two</strong> VOF
-                fields:</p>
-                <ul>
-                <li><p><code>f[]</code>: The primary VOF field used for
-                all physical calculations (density, viscosity, surface
-                tension). This is the field that appears in the
-                Navier-Stokes equations.</p></li>
-                <li><p><code>ftag[]</code>: A secondary VOF field used
-                <strong>only for tracking purposes</strong>. This field
-                can be manipulated (e.g., filtered with
-                <code>tag.h</code> to remove satellite droplets) without
-                affecting the physical simulation.</p></li>
-                </ul>
-                <h2 id="typical-usage">Typical Usage</h2>
-                <p>In <code>coalescenceBubble-tag.c</code>, the
-                <code>ftag</code> field is used with connected component
-                analysis (<code>tag.h</code>) to identify and track only
-                the main bubble, filtering out small satellite droplets
-                that may form during coalescence.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// In main():</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>f<span class="op">.</span>sigma <span class="op">=</span> <span class="fl">1.0</span><span class="op">;</span>      <span class="co">// Physical surface tension</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>ftag<span class="op">.</span>sigma <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span>   <span class="co">// No surface tension (tracking only)</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">// In logging event:</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>foreach<span class="op">()</span> ftag<span class="op">[]</span> <span class="op">=</span> f<span class="op">[];</span>           <span class="co">// Copy current interface</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">// ... apply tag() filtering to ftag ...</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">// ... compute diagnostics using ftag (filtered) ...</span></span></code></pre></div></div>
-                <h2 id="when-to-use-this-vs-standard-two-phase.h">When
-                to Use This vs Standard two-phase.h</h2>
-                <ul>
-                <li><p>Use <strong>two-phase.h</strong> for most
-                simulations where you only need to track a single
-                interface and don’t need satellite droplet
-                filtering.</p></li>
-                <li><p>Use <strong>two-phase-tag.h</strong> when you
-                need to:</p>
-                <ul>
-                <li>Filter out satellite droplets for cleaner
-                diagnostics</li>
-                <li>Track multiple disconnected regions separately</li>
-                <li>Compute geometric measurements on only the main
-                fluid body</li>
-                </ul></li>
-                </ul>
-                <h2 id="see-also">See also</h2>
-                <ul>
-                <li><a href="two-phase.h">Two-phase interfacial
-                flows</a></li>
-                <li><a href="two-phase-clsvof.h">Two-phase interfacial
-                flows with coupled VOF and levelset</a></li>
-                <li><a href="two-phase-levelset.h">Two-phase interfacial
-                flows with levelset</a></li>
-                <li><a href="tag.h">Connected component
-                analysis</a></li>
-                </ul>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><a href="https://basilisk.fr/src/vof.h" title="Link to Basilisk source for vof.h"><span class="im">"vof.h"</span></a><span class="pp"></span></span></code></pre></div></div>
-                <h2 id="vof-field-declarations">VOF Field
-                Declarations</h2>
-                <p>Both fields are added to the <code>interfaces</code>
-                list for proper advection and refinement handling by the
-                VOF solver.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>scalar f<span class="op">[],</span> ftag<span class="op">[],</span> <span class="op">*</span> interfaces <span class="op">=</span> <span class="op">{</span>f<span class="op">,</span> ftag<span class="op">};</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><a href="https://basilisk.fr/src/two-phase-generic.h" title="Link to Basilisk source for two-phase-generic.h"><span class="im">"two-phase-generic.h"</span></a></span></code></pre></div></div>
             </div>
         </main>
 

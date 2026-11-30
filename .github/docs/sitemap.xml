@@ -16,6 +16,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/dropMapHarvest.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/fitDropMapLadder.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/fitJetKq.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/generate_Bo0_IC.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/generate_finiteRr_IC.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/getCOM.c.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -27,6 +52,56 @@
   </url>
   <url>
     <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/getFacet.c.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/getJetFoot-halfspace.c.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/postProcess/render_contour_pulse.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runBurstingBubbleInfiniteRr.sbatch.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runContourCampaignLoop.sh.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runContourHamilton.sbatch.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runContourLocal.sh.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runContourSnellius.sbatch.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runInfiniteRrDeltaAnchor.sbatch.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runInfiniteRrRestart.sbatch.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/runInfiniteRrStackProbe.sbatch.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -66,6 +141,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/simulationCases/burstingBubbleInfiniteRr.c.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://comphy-lab.org/Asymmetries-in-coalescence/simulationCases/coalescenceBubble-tag.c.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -76,12 +156,27 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/src-local/adapt_wavelet_limited.h.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://comphy-lab.org/Asymmetries-in-coalescence/src-local/basilisk_version.sh.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/src-local/jetFoot.h.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://comphy-lab.org/Asymmetries-in-coalescence/src-local/parse_params.sh.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/Asymmetries-in-coalescence/src-local/solver_args.sh.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
