@@ -119,7 +119,12 @@ echo ""
 # ============================================================
 echo "Parsing sweep configuration..."
 
-source "$SWEEP_FILE"
+# Read the sweep file as data (KEY=VALUE allowlist). Never source it:
+# sourcing would execute shell code from the file, even under --dry-run.
+if ! load_sweep_file "$SWEEP_FILE"; then
+    echo "ERROR: Invalid sweep file: $SWEEP_FILE" >&2
+    exit 1
+fi
 
 if [ -z "$BASE_CONFIG" ]; then
     echo "ERROR: BASE_CONFIG not defined in sweep file" >&2
@@ -153,20 +158,7 @@ echo ""
 # ============================================================
 # Extract Sweep Variables
 # ============================================================
-SWEEP_VARS=()
-SWEEP_VALUES=()
-
-while IFS='=' read -r key value; do
-    [[ "$key" =~ ^[[:space:]]*# ]] && continue
-    [[ -z "$key" ]] && continue
-
-    if [[ "$key" =~ ^[[:space:]]*SWEEP_([^=]+) ]]; then
-        var_name="${BASH_REMATCH[1]}"
-        value=$(echo "$value" | sed 's/#.*//' | xargs)
-        SWEEP_VARS+=("$var_name")
-        SWEEP_VALUES+=("$value")
-    fi
-done < "$SWEEP_FILE"
+# SWEEP_VARS / SWEEP_VALUES were filled and validated by load_sweep_file.
 
 if [ ${#SWEEP_VARS[@]} -eq 0 ]; then
     echo "ERROR: No SWEEP_* variables found in $SWEEP_FILE" >&2
@@ -202,25 +194,17 @@ generate_combinations() {
 
     if [ $depth -eq ${#SWEEP_VARS[@]} ]; then
         local case_file="${TEMP_DIR}/case_$(printf "%04d" $CASE_NUM).params"
-        cp "$BASE_CONFIG" "$case_file"
+        cp -- "$BASE_CONFIG" "$case_file"
 
-        if grep -q "^CaseNo=" "$case_file"; then
-            sed -i'.bak' "s|^CaseNo=.*|CaseNo=${CASE_NUM}|" "$case_file"
-        else
-            echo "CaseNo=${CASE_NUM}" >> "$case_file"
-        fi
-        rm -f "${case_file}.bak"
+        # set_case_param removes every spelling of CaseNo, so a base file
+        # cannot make two combinations share a case directory.
+        set_case_param "$case_file" CaseNo "$CASE_NUM" || return 1
 
         for i in "${!SWEEP_VARS[@]}"; do
             local var="${SWEEP_VARS[$i]}"
             local val="${current_values[$i]}"
 
-            if grep -q "^${var}=" "$case_file"; then
-                sed -i'.bak' "s|^${var}=.*|${var}=${val}|" "$case_file"
-            else
-                echo "${var}=${val}" >> "$case_file"
-            fi
-            rm -f "${case_file}.bak"
+            set_case_param "$case_file" "$var" "$val" || return 1
         done
 
         CASE_FILES+=("$case_file")

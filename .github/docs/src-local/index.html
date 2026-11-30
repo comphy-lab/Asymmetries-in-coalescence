@@ -252,7 +252,9 @@
   <script defer src="../assets/js/command-data.js"></script>
   <script defer src="../assets/js/main.js"></script>
   <script defer src="../assets/js/theme-toggle.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script"></script>
+  <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
+  <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
   
   <!-- Optimize page load performance -->
   <script>
@@ -335,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 
@@ -420,14 +423,29 @@
 <div class="documentation-section">
 <table class="documentation-files">
 <tr>
+  <td class="file-icon"><span class="file-c"></span></td>
+  <td class="file-link" style="padding-right: 2em;"><a href="adapt_wavelet_limited.h.html" class="doc-link-button">adapt_wavelet_limited.h</a></td>
+  <td class="file-desc">regional-ceiling modification applied to the current Basilisk adaptwavelet() implementation. It lets the drop-injecti...</td>
+</tr>
+<tr>
   <td class="file-icon"><span class="file-other"></span></td>
   <td class="file-link" style="padding-right: 2em;"><a href="basilisk_version.sh.html" class="doc-link-button">basilisk_version.sh</a></td>
-  <td class="file-desc">BASILISKREF='v2026-01-13'</td>
+  <td class="file-desc">BASILISKREF=&#x27;v2026-01-13&#x27;</td>
+</tr>
+<tr>
+  <td class="file-icon"><span class="file-c"></span></td>
+  <td class="file-link" style="padding-right: 2em;"><a href="jetFoot.h.html" class="doc-link-button">jetFoot.h</a></td>
+  <td class="file-desc">Ported from comphy-lab/Bursting-Bubble (getBase.c protocol plus the getJetFoot.c flux definition). VOF sense flipped ...</td>
 </tr>
 <tr>
   <td class="file-icon"><span class="file-other"></span></td>
   <td class="file-link" style="padding-right: 2em;"><a href="parse_params.sh.html" class="doc-link-button">parse_params.sh</a></td>
-  <td class="file-desc">parseparamfile() { local paramfile=\$1 if [ ! -f '\$paramfile' ]; then echo 'ERROR: Parameter file \$paramfile not fo...</td>
+  <td class="file-desc">declare -ga COALESCENCEPARSEDPARAMKEYS=()</td>
+</tr>
+<tr>
+  <td class="file-icon"><span class="file-other"></span></td>
+  <td class="file-link" style="padding-right: 2em;"><a href="solver_args.sh.html" class="doc-link-button">solver_args.sh</a></td>
+  <td class="file-desc">COALESCENCESOLVERARGKEYS=( OhOut argv 1 - required RhoIn argv 2 - required Rr argv 3 - required MAXlevel argv 4 - req...</td>
 </tr>
 <tr>
   <td class="file-icon"><span class="file-other"></span></td>

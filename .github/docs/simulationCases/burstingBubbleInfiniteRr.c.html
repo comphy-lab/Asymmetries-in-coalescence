@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <!-- 
+    IMPORTANT: DO NOT place empty anchor tags <a></a> in this template!
+    They cause JavaScript syntax errors when they appear inside script blocks.
+  -->
+  <!-- Eliminate FOUC (Flash of Unstyled Content) and FOUT (Flash of Incorrect Theme) -->
+  <script>
+    (function() {
+  try {
+    // Apply the theme as quickly as possible to avoid flash
+    let saved;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch (storageError) {
+      // Handle localStorage access errors (private browsing, cookies disabled)
+      console.warn('Unable to access localStorage:', storageError);
+    }
+
+    let prefersDark = false;
+    try {
+      prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (mediaError) {
+      // Handle matchMedia access errors (unsupported browsers)
+      console.warn('Unable to check media query:', mediaError);
+    }
+
+    const theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    // Add theme class for CSS targeting
+    document.documentElement.classList.add(theme + '-theme');
+    // Mark when theme is set for CSS transitions
+    document.documentElement.classList.add('theme-set');
+  } catch (error) {
+    // Fallback for any other unexpected errors
+    console.warn('Theme initialization failed:', error);
+    // Apply default theme as fallback
+    try {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.classList.add('light-theme');
+      document.documentElement.classList.add('theme-set');
+    } catch (fallbackError) {
+      // Silent catch for extreme cases
+      console.error('Critical theme fallback failed:', fallbackError);
+    }
+  }
+})();
+  </script>
+
+
+  <!-- No-JS fallback for theme and critical theming styles -->
+  <style>
+    /* Default light theme variables */
+    :root {
+      /* Base colors */
+      --color-background: #fff;
+      --color-text: #333;
+      --color-primary: #0066cc;
+      --color-secondary: #036;
+      --color-accent: #0099ff;
+      
+      /* UI elements */
+      --color-header-bg: #f5f5f5;
+      --color-footer-bg: #2d2e33;
+      --color-border: #e0e0e0;
+      --color-input-bg: #f9f9f9;
+      
+      /* Component colors */
+      --color-preloader-bg: #ffffff;
+      --color-loader: #0066cc;
+      --color-card-bg: #ffffff;
+      --color-code-bg: #f5f5f5;
+    }
+    
+    /* Dark theme variables applied via media query when JS is disabled */
+    @media (prefers-color-scheme: dark) {
+      :root:not(.theme-set) {
+        /* Base colors - dark mode */
+        --color-background: #1a1a1a;
+        --color-text: #f5f5f5;
+        --color-primary: #4d9fff;
+        --color-secondary: #88ccff;
+        --color-accent: #00bfff;
+        
+        /* UI elements - dark mode */
+        --color-header-bg: #121212;
+        --color-footer-bg: #121212;
+        --color-border: #333;
+        --color-input-bg: #2d2d2d;
+        
+        /* Component colors - dark mode */
+        --color-preloader-bg: #1a1a1a;
+        --color-loader: #4d9fff;
+        --color-card-bg: #222;
+        --color-code-bg: #2d2d2d;
+      }
+    }
+    
+    /* When JS sets the theme explicitly via data attribute */
+    [data-theme="dark"] {
+      /* Base colors - dark mode */
+      --color-background: #1a1a1a;
+      --color-text: #f5f5f5;
+      --color-primary: #4d9fff;
+      --color-secondary: #88ccff;
+      --color-accent: #00bfff;
+      
+      /* UI elements - dark mode */
+      --color-header-bg: #121212;
+      --color-footer-bg: #121212;
+      --color-border: #333;
+      --color-input-bg: #2d2d2d;
+      
+      /* Component colors - dark mode */
+      --color-preloader-bg: #1a1a1a;
+      --color-loader: #4d9fff;
+      --color-card-bg: #222;
+      --color-code-bg: #2d2d2d;
+    }
+    
+    /* Prevent transition flashes during initial load */
+    html:not(.transitions-enabled) * {
+      transition: none !important;
+    }
+    
+    /* Apply theme to preloader and early elements */
+    #preloader {
+      background-color: var(--color-preloader-bg);
+      color: var(--color-text);
+    }
+    
+    #loader {
+      border-color: var(--color-loader);
+      border-top-color: transparent;
+    }
+    
+    /* Noscript warning */
+    .noscript-warning {
+      background-color: var(--color-primary);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    
+    /* Theme indicator for no-JS */
+    .theme-indicator {
+      padding: 5px 10px;
+      border-radius: 4px;
+      background-color: var(--color-input-bg);
+      color: var(--color-text);
+      text-align: center;
+    }
+    
+    /* Hide JS-only elements when no JS */
+    .no-js .js-only {
+      display: none !important;
+    }
+    
+    /* Show no-JS alternatives */
+    .js .no-js-only {
+      display: none !important;
+    }
+  </style>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="base-url" content="..">
+  <title>simulationCases/burstingBubbleInfiniteRr.c | Asymmetries-in-coalescence</title>
+  
+  <!-- Critical CSS for fastest paint -->
+  <style>
+      .s-intro__title {
+          visibility: visible;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .s-header {
+          visibility: visible;
+      }
+      
+      /* Ensure theme toggle properly styled immediately */
+      .theme-toggle {
+          background-color: var(--color-background);
+          color: var(--color-text);
+      }
+      
+      /* Control SVG visibility based on theme */
+      [data-theme="dark"] .theme-toggle-icon.sun,
+      :root:not([data-theme="dark"]) .theme-toggle-icon.moon {
+          display: block;
+      }
+      
+      [data-theme="dark"] .theme-toggle-icon.moon,
+      :root:not([data-theme="dark"]) .theme-toggle-icon.sun {
+          display: none;
+      }
+  </style>
+
+  <!-- Critical Meta Tags -->
+  <meta name="description" content="One driver for every infinite-radius-ratio (bursting-bubble) run in this repository, from the near-wall half-space limit ($\chi \ll 1$) to the bulk far-from-...">
+  <meta name="author" content="CoMPhy Lab">
+  <meta name="robots" content="index, follow">
+  <meta name="keywords" content="burstingbubbleinfiniterr, coalescencebubble.c">
+  <meta name="msapplication-TileColor" content="#da532c">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-title" content="CoMPhy Lab">
+
+  <!-- Preload critical resources -->
+  <link rel="preload" href="../assets/js/main.js" as="script">
+  <link rel="preload" href="../assets/css/fontello/css/fontello.css" as="style">
+  <link rel="preload" href="../assets/css/academicons-1.7.0/css/academicons.min.css" as="style">
+
+  <!-- Base stylesheets -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/custom_styles.css">
+  <link rel="stylesheet" href="../assets/css/command-palette.css">
+  <link rel="stylesheet" href="../assets/css/fontello/css/fontello.css">
+  <link rel="stylesheet" href="../assets/css/academicons-1.7.0/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Font optimization -->
+  <style>
+      @font-face {
+          font-display: swap;
+          font-family: 'System Font';
+          src: local('system-ui');
+      }
+  </style>
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon/favicon.svg">
+  <link rel="shortcut icon" href="../assets/favicon/favicon.ico">
+  <link rel="manifest" href="../assets/favicon/site.webmanifest">
+
+  <!-- Scripts with proper loading attributes -->
+  <script src="../assets/js/jquery.min.js"></script>
+  <script src="../assets/js/jquery-ui.packed.js"></script>
+  <script src="../assets/js/plots.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
+  <!-- Config script must load before other scripts -->
+  <script src="../assets/js/config.js"></script>
+  <script defer src="../assets/js/html-sanitizer.js"></script>
+  <script defer src="../assets/js/search-helper.js"></script>
+  <script defer src="../assets/js/command-palette.js"></script>
+  <script defer src="../assets/js/command-data.js"></script>
+  <script defer src="../assets/js/main.js"></script>
+  <script defer src="../assets/js/theme-toggle.js"></script>
+  <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
+  <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
+  
+  <!-- Optimize page load performance -->
+  <script>
+    // Preconnect to critical domains
+    const preconnectDomains = [
+      'https://cdnjs.cloudflare.com',
+      'https://cdn.jsdelivr.net'
+    ];
+    
+    preconnectDomains.forEach(domain => {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = domain;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+      
+      // Also add DNS prefetch as fallback
+      const dnsLink = document.createElement('link');
+      dnsLink.rel = 'dns-prefetch';
+      dnsLink.href = domain;
+      document.head.appendChild(dnsLink);
+    });
+    
+    // Detect when document is fully loaded to remove preloader
+    window.addEventListener('load', function() {
+      const preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.style.opacity = '0';
+        setTimeout(() => {
+          preloader.style.display = 'none';
+        }, 300); // Match transition duration
+      }
+    });
+  </script>
+
+  <script>
+      // Load Font Awesome with proper environment detection and fallbacks
+      function loadStylesheet(href) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.crossOrigin = 'anonymous';
+        link.onerror = (e) => {
+          console.error(`Failed to load stylesheet: `, e);
+          console.log('Trying alternative Font Awesome source...');
+        };
+        document.head.appendChild(link);
+        return link;
+      }
+      
+      // Check if we're on localhost
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        // Use hardcoded version numbers for reliable loading
+        
+        // Load Font Awesome using multiple CDNs to maximize reliability for local development
+        loadStylesheet('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css');
+        // Backup CDN if the first one fails
+        loadStylesheet('https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css');
+        // Final local fallback - ensures it will work on any localhost environment
+        loadStylesheet('https://use.fontawesome.com/releases/v6.7.2/css/all.css');
+      } else {
+        // Use Kit for production with defer
+        var script = document.createElement('script');
+        script.src = 'https://kit.fontawesome.com/b1cfd9ca75.js';
+        script.crossOrigin = 'anonymous';
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+    </script>
+
+  <script>
+      // Mark page as JS-enabled and manage transitions
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+      
+      // Allow CSS transitions after initial load to prevent transition flashes
+      window.addEventListener('DOMContentLoaded', () => {
+          setTimeout(() => {
+              document.documentElement.classList.add('transitions-enabled');
+          }, 100); // Short delay to ensure DOM is ready
+      });
+  </script>
+  <meta name="comphy-docs-sanitiser" content="1">
+</head>
+<body id="top">
+<script>
+window.repoName = "Asymmetries-in-coalescence";
+window.githubOrg = "comphy-lab";
+window.baseDomain = "https://comphy-lab.org/Asymmetries-in-coalescence";
+</script>
+
+
+    <!-- Preloader with theme variables applied -->
+    <div id="preloader">
+        <div id="loader"></div>
+    </div>
+
+    <noscript>
+        <div class="noscript-warning">
+            <p>This site works best with JavaScript enabled. Some features may be limited.</p>
+        </div>
+    </noscript>
+
+    <div id="page" class="s-pagewrap">
+        <header class="s-header">
+            <div class="s-header__logo">
+                <a class="logo" href="/">
+                    <img src="../assets/logos/CoMPhy-Lab-no-name.png" alt="CoMPhy Lab">
+                </a>
+                <a class="documentation-button" href="/Asymmetries-in-coalescence">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Asymmetries-in-coalescence</span>
+                </a>
+            </div>
+            <a class="s-header__menu-toggle" href="#0">
+                <span class="s-header__menu-text">Menu</span>
+                <span class="s-header__menu-icon"></span>
+            </a>
+            <nav class="s-header__nav">
+                <a href="#0" class="s-header__nav-close-btn"><span>Close</span></a>
+                <ul class="s-header__nav-list">
+                    <li style="background: none;">
+                        <!-- JS theme toggle -->
+                        <div class="theme-toggle js-only" id="theme-toggle" aria-label="Toggle dark/light theme">
+                            <svg class="theme-toggle-icon moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <svg class="theme-toggle-icon sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </div>
+                    </li>
+                    <!-- NOTE: The following links are organization-specific. Customize for your organization. -->
+                    <li style="background: none;"><a href="https://scholar.google.com/citations?user=tHb_qZoAAAAJ&hl=en" style="background: none; padding: 0;" aria-label="Google Scholar Profile"><i class="ai ai-google-scholar" style="font-size: 1.75em;"></i></a></li>
+                    <li style="background: none;"><a href="https://github.com/comphy-lab" style="background: none; padding: 0;" aria-label="GitHub Organization"><i class="fa-brands fa-github" style="font-size: 1.75em"></i></a></li>
+                    <li><a href="https://comphy-lab.org/#about" class="smoothscroll">About</a></li>
+                    <li><a href="https://comphy-lab.org/team/">Team</a></li>
+                    <li><a href="https://comphy-lab.org/research">Research</a></li>
+                    <li><a href="https://comphy-lab.org/teaching">Teaching</a></li>
+                    <li><a href="https://comphy-lab.org/join">Join Us</a></li>
+                    <li><a href="https://blogs.comphy-lab.org/">Blog</a></li>
+                    <li style="background: none;"><a href="https://bsky.app/profile/comphy-lab.org" style="background: none; padding: 0;" aria-label="Bluesky Profile"><i class="fa-brands fa-bluesky" style="font-size: 1.75em; color: #0085ff;"></i></a></li>
+                    <!-- Command Palette Button (Styled like search) -->
+                    <li class="command-palette-button">
+                        <div class="command-wrapper">
+                            <button class="command-k-style-btn" id="command-palette-btn" aria-label="Open command palette">
+                                <span class="default-theme-text">ctrl K</span>
+                                <span class="mac-theme-text">⌘ K</span>
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            </button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main content -->
+        <main class="content">
+            
+            <div class="page-content">
+                
+                                <h1 class="page-title">simulationCases/burstingBubbleInfiniteRr.c</h1>
+                
+                                
+                                <div class="raw-file-button-container">
+                    <a href="https://github.com/comphy-lab/Asymmetries-in-coalescence/raw/main/simulationCases/burstingBubbleInfiniteRr.c" class="raw-file-button" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-brands fa-github"></i> See raw file
+                    </a>
+                </div>
+                
+                <h1 id="burstingbubbleinfiniterr.c-the-r_r-to-infty-driver-arbitrary-chi">burstingBubbleInfiniteRr.c
+— the <span class="math inline">\(R_r \to \infty\)</span> driver,
+arbitrary <span class="math inline">\(\chi\)</span></h1>
+<p>One driver for every infinite-radius-ratio (bursting-bubble) run in
+this repository, from the near-wall half-space limit (<span class="math inline">\(\chi \ll 1\)</span>) to the bulk far-from-wall
+limit (<span class="math inline">\(\chi \to \infty\)</span>). It
+supersedes and replaces two earlier files:</p>
+<ul>
+<li><code>halfspaceJet.c</code> — the <span class="math inline">\(\chi
+\ll 1\)</span> jet-foot build (its <code>foot.dat</code> instrumentation
+is kept, unchanged);</li>
+<li><code>burstingBubbleDropMap.c</code> — the drop-map wrapper around
+the <code>singular-bursting-bubbles</code> drill solver (its
+<code>components.log</code> / <code>jet.log</code> instrumentation is
+kept and extended).</li>
+</ul>
+<p>The physics core is this repository’s own
+<code>coalescenceBubble.c</code>: <code>axi.h</code> +
+<code>navier-stokes/centered.h</code> + <code>#define FILTERED 1</code>
++ <code>two-phase.h</code> + <code>double-projection.h</code> (Stack 1).
+That stack is the empirically most stable configuration for the
+asymmetric-coalescence family (per Vatsal, 2026-08-29, and the
+solver-stack discussion in <code>coalescenceBubble.c</code> itself), and
+using the in-repo core removes the cross-repository staged dependency
+the drop-map wrapper needed: this file compiles from a bare
+checkout.</p>
+<p>Byte-identity with the <code>singular-bursting-bubbles</code> drill
+solver is deliberately <strong>not</strong> claimed. Runs made with this
+driver are a different numerical realisation of the same physics;
+cross-driver consistency is a thing to test (matched-<span class="math inline">\(\Delta\)</span> spot checks against the
+drill-solver ladder), not to assume.</p>
+<h2 id="scientific-context-the-two-critical-ohnesorge-numbers">Scientific
+context — the two critical Ohnesorge numbers</h2>
+<p>The first ejected drop does not shrink monotonically with viscosity.
+On the falling branch, increasing <span class="math inline">\(Oh\)</span> sharpens the capillary-wave focusing
+and thins the jet, so the drop shrinks (the Gordillo &amp;
+Blanco-Rodríguez regime). Where the viscous cutoff catches up with the
+inviscid jet radius the trend turns: past <span class="math inline">\(Oh_{\mathrm{opt}}\)</span> the jet fattens and the
+drop grows, until at <span class="math inline">\(Oh_c^{(U)}\)</span> the
+drop velocity falls through zero and forward injection stops. Locating
+both requires, at one grid spacing:</p>
+<ol type="1">
+<li><span class="math inline">\(r_d(Oh)\)</span> under a
+resolution-independent detector, with EVERY liquid component logged so
+the drop is selected in post-processing;</li>
+<li>the jet time series <span class="math inline">\(v(t)\)</span>, plus
+the jet radius at the undisturbed free-surface station, so <span class="math inline">\(r_{jet}(Oh)\)</span>, <span class="math inline">\(v_{jet,0}(Oh)\)</span> and <span class="math inline">\(\max_t v(t)\,(Oh)\)</span> can be measured
+independently of any drop detector;</li>
+<li>no early termination, so the full drop sequence is observed.</li>
+</ol>
+<h2 id="outputs">Outputs</h2>
+<p>Everything <code>coalescenceBubble.c</code> writes (<code>log</code>,
+snapshots, restart, classification), plus:</p>
+<table>
+<colgroup>
+<col style="width:50%">
+<col style="width:50%">
+</colgroup>
+<thead>
+<tr>
+<th>file</th>
+<th>contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>foot.dat</code></td>
+<td><code>i dt t ke maxlevel r_b z_b r_base z_base q_jet q_l</code> at
+<code>tsnap2</code> cadence (jet-foot protocol;
+<code>ENABLE_JET_FOOT</code>)</td>
+</tr>
+<tr>
+<td><code>components.log</code></td>
+<td><code>t</code>, component index, <code>is_main</code>, cell count,
+volume, equivalent radius, axial centroid, mean axial velocity, axial
+extent — EVERY component, every <code>TLOG</code></td>
+</tr>
+<tr>
+<td><code>jet.log</code></td>
+<td><code>t</code>, tip position, tip-cap velocity, cap radius, cap
+volume, <code>r_jet_z0</code>, kinetic energy, component count, largest
+detached component</td>
+</tr>
+</tbody>
+</table>
+<p><code>r_jet_z0</code> is new relative to the drop-map wrapper: the
+minimum radial position of interface cells in the thin axial slab <span class="math inline">\(|x| \le Z0_SLAB\)</span> within the near-axis
+band. Once the jet tip has crossed the undisturbed free-surface plane
+<span class="math inline">\(x = 0\)</span> this is the jet radius at
+that station — the <span class="math inline">\(r_{jet}\)</span> of the
+Gordillo &amp; Blanco-Rodríguez protocol, where <span class="math inline">\(v_{jet,0}\)</span> is read at the same crossing
+instant (interpolated from <code>z_tip(t)</code> offline). Before the
+crossing the slab holds no near-axis interface and the column is
+<code>nodata</code>.</p>
+<p><strong>Phase convention.</strong> This repository standardises on
+<code>f = 1</code> as the bubble/gas phase in every code (see
+<code>AGENTS.md</code>). The drop-map instrumentation below was ported
+from the <code>comphy-lab/Bursting-Bubble</code> drill-solver wrapper,
+where <code>f = 1</code> is liquid, and the VOF sense was flipped as
+part of that port: every liquid measurement uses <code>1 - f</code>. The
+flip was caught by the first smoke run of this driver — with the source
+convention the “main liquid component” was the atmosphere, volume
+1260.8.</p>
+<p><code>classification.status</code> is owned by the base solver’s
+pinned detector (<code>dropRadiusMin</code> argv 7, persistence argv 8).
+<code>DETACH_STOP=0</code> freezes the first verdict and keeps the run
+going to its horizon.</p>
+<h2 id="compile">Compile</h2>
+<p>From <code>simulationCases/</code>, self-contained:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-I.</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> <span class="at">-fopenmp</span> <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  burstingBubbleInfiniteRr.c <span class="at">-o</span> burstingBubbleInfiniteRr <span class="at">-lm</span></span></code></pre></div></div>
+<h2 id="usage">Usage</h2>
+<p>Same argv contract as <code>coalescenceBubble.c</code>.
+<code>geometryMode</code> is forced to <code>halfspace</code> (the <span class="math inline">\(R_r \to \infty\)</span> initial condition,
+<code>Bo0.0000.dat</code>). <span class="math inline">\(\chi\)</span> is
+set at run time:</p>
+<ul>
+<li><strong>bulk / far from wall</strong>: leave
+<code>wallClearance</code> (argv 24) unset (<code>-1</code>);
+<code>zWall</code> (argv 6) alone sets the domain,
+<code>Ldomain = min(zWall+6, 16)</code> (zWall=4 gives Ldomain=10, <span class="math inline">\(\Delta = 10/2^{13}\)</span> at MAXlevel 13 — the
+matched-<span class="math inline">\(\Delta\)</span> ladder
+spacing);</li>
+<li><strong>near wall</strong> (<span class="math inline">\(\chi \ll
+1\)</span>): pass the physical clearance, e.g.
+<code>wallClearance = 0.027</code>, as in the <span class="math inline">\(K_q\)</span> measurement.</li>
+</ul>
+<p>Always pass the pinned detector radius explicitly (argv 7
+<code>= 0.021005127</code>, never 0: zero makes the solver derive a
+mesh-tied value).</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./burstingBubbleInfiniteRr</span> <span class="op">&lt;</span>OhOut<span class="op">&gt;</span> <span class="op">&lt;</span>RhoIn<span class="op">&gt;</span> <span class="op">&lt;</span>Rr-placeholder<span class="op">&gt;</span> <span class="op">&lt;</span>MAXlevel<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">&lt;</span>tmax<span class="op">&gt;</span> <span class="op">&lt;</span>zWall<span class="op">&gt;</span> 0.021005127 3 <span class="op">&lt;</span>snapshotInterval<span class="op">&gt;</span> <span class="op">&lt;</span>drillAMR<span class="op">&gt;</span> ... <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  halfspace <span class="op">&lt;</span>wallClearance<span class="kw">|</span><span class="ex">-1</span><span class="op">&gt;</span> <span class="op">&lt;</span>interfaceFloor<span class="op">&gt;</span></span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define ENABLE_JET_FOOT </span><span class="dv">1</span><span class="pp"></span><span class="dv">110</span><span class="pp"></span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define FORCE_GEOMETRY_HALFSPACE </span><span class="dv">1</span><span class="pp"></span><span class="dv">111</span><span class="pp"></span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define DETACH_STOP </span><span class="dv">0</span><span class="pp"></span><span class="dv">112</span><span class="pp"></span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#include </span><a href="https://basilisk.fr/src/coalescenceBubble.c" title="Link to Basilisk source for coalescenceBubble.c" rel="noopener noreferrer"><span class="im">"coalescenceBubble.c"</span></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">/* The dropmap census below accumulates per-component sums in a</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">   foreach(serial) loop, which is rank-local: correct under OpenMP (shared</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">   memory), silently wrong under MPI. Fail the build rather than the</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">   science. */</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#if _MPI</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#error "burstingBubbleInfiniteRr.c instrumentation is OpenMP-only; compile without -D_MPI"</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#endif</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define TLOG </span><span class="fl">0.005</span><span class="pp">          </span><span class="co">/* component + jet cadence */</span><span class="pp"></span><span class="dv">123</span><span class="pp"></span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define RTIP </span><span class="fl">0.50</span><span class="pp">           </span><span class="co">/* near-axis band defining the jet tip */</span><span class="pp"></span><span class="dv">124</span><span class="pp"></span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define CAPDEPTH </span><span class="fl">0.05</span><span class="pp">       </span><span class="co">/* axial depth of the tip cap used for v(t) */</span><span class="pp"></span><span class="dv">125</span><span class="pp"></span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="pp">#define Z0_SLAB </span><span class="fl">0.01</span><span class="pp">        </span><span class="co">/* half-width of the r_jet station at x = 0 */</span><span class="pp"></span><span class="dv">126</span><span class="pp"></span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="dt">static</span> <span class="dt">FILE</span> <span class="op">*</span> fp_components <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="dt">static</span> <span class="dt">FILE</span> <span class="op">*</span> fp_jet <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="dt">static</span> <span class="dt">void</span> dropmap_open <span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">{</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>fp_components<span class="op">)</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  fp_components <span class="op">=</span> fopen <span class="op">(</span><span class="st">"components.log"</span><span class="op">,</span> <span class="st">"a"</span><span class="op">);</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  fp_jet <span class="op">=</span> fopen <span class="op">(</span><span class="st">"jet.log"</span><span class="op">,</span> <span class="st">"a"</span><span class="op">);</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(!</span>fp_components <span class="op">||</span> <span class="op">!</span>fp_jet<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="co">/* a case without its diagnostics is not a result: fail loudly rather</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">       than burn node-hours producing an unusable run */</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fprintf <span class="op">(</span>ferr<span class="op">,</span> <span class="st">"dropmap: cannot open </span><span class="sc">%s</span><span class="st"> in the case directory</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="op">!</span>fp_components <span class="op">?</span> <span class="st">"components.log"</span> <span class="op">:</span> <span class="st">"jet.log"</span><span class="op">);</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    exit <span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">}</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>ftell <span class="op">(</span>fp_components<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fprintf <span class="op">(</span>fp_components<span class="op">,</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="st">"t,component,is_main,cells,volume,r_eq,x_mean,u_x_mean,x_min,x_max</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>ftell <span class="op">(</span>fp_jet<span class="op">)</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fprintf <span class="op">(</span>fp_jet<span class="op">,</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="st">"t,z_tip,u_tip_cap,r_cap_max,vol_cap,r_jet_z0,ke,n_components,"</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="st">"r_largest_detached,u_largest_detached,x_largest_detached</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">}</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>event dropmap <span class="op">(</span>t <span class="op">=</span> <span class="fl">0.</span><span class="op">;</span> t <span class="op">+=</span> TLOG<span class="op">;</span> t <span class="op">&lt;=</span> tmax <span class="op">+</span> <span class="fl">1e-9</span><span class="op">)</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">{</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  dropmap_open<span class="op">();</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="co">/* ---- every liquid component ---------------------------------------- */</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  scalar component<span class="op">[];</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  foreach<span class="op">()</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    component<span class="op">[]</span> <span class="op">=</span> <span class="op">(</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[])</span> <span class="op">&gt;</span> <span class="fl">1e-4</span><span class="op">;</span>   <span class="co">/* f = 1 is GAS in this solver */</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">int</span> n <span class="op">=</span> tag <span class="op">(</span>component<span class="op">);</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> <span class="op">*</span> volume <span class="op">=</span> NULL<span class="op">,</span> <span class="op">*</span> momentum <span class="op">=</span> NULL<span class="op">,</span> <span class="op">*</span> xmoment <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> <span class="op">*</span> cells <span class="op">=</span> NULL<span class="op">,</span> <span class="op">*</span> xmin <span class="op">=</span> NULL<span class="op">,</span> <span class="op">*</span> xmax <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">int</span> main_component <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> r_big <span class="op">=</span> <span class="fl">0.</span><span class="op">,</span> u_big <span class="op">=</span> <span class="fl">0.</span><span class="op">,</span> x_big <span class="op">=</span> <span class="op">-</span><span class="fl">1000.</span><span class="op">;</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>n <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    volume   <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    momentum <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    xmoment  <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    cells    <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    xmin     <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    xmax     <span class="op">=</span> calloc <span class="op">(</span>n<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span><span class="dt">double</span><span class="op">));</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      xmin<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span>  HUGE<span class="op">;</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      xmax<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> <span class="op">-</span>HUGE<span class="op">;</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="op">}</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    foreach <span class="op">(</span>serial<span class="op">)</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">(</span>component<span class="op">[]</span> <span class="op">&gt;</span> <span class="fl">0.</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="dt">int</span> j <span class="op">=</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span> component<span class="op">[]</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="dt">double</span> dV <span class="op">=</span> <span class="fl">2.</span><span class="op">*</span>pi<span class="op">*</span>y<span class="op">*</span>sq<span class="op">(</span>Delta<span class="op">)*</span>clamp <span class="op">(</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[],</span> <span class="fl">0.</span><span class="op">,</span> <span class="fl">1.</span><span class="op">);</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        volume<span class="op">[</span>j<span class="op">]</span>   <span class="op">+=</span> dV<span class="op">;</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        momentum<span class="op">[</span>j<span class="op">]</span> <span class="op">+=</span> dV<span class="op">*</span>u<span class="op">.</span>x<span class="op">[];</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        xmoment<span class="op">[</span>j<span class="op">]</span>  <span class="op">+=</span> dV<span class="op">*</span>x<span class="op">;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        cells<span class="op">[</span>j<span class="op">]</span>    <span class="op">+=</span> <span class="fl">1.</span><span class="op">;</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="op">(</span>x <span class="op">&lt;</span> xmin<span class="op">[</span>j<span class="op">])</span> xmin<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="op">(</span>x <span class="op">&gt;</span> xmax<span class="op">[</span>j<span class="op">])</span> xmax<span class="op">[</span>j<span class="op">]</span> <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="op">}</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j<span class="op">++)</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">(</span>volume<span class="op">[</span>j<span class="op">]</span> <span class="op">&gt;</span> volume<span class="op">[</span>main_component<span class="op">])</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        main_component <span class="op">=</span> j<span class="op">;</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="op">(</span>pid<span class="op">()</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> fp_components<span class="op">)</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j<span class="op">++)</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="op">(</span>volume<span class="op">[</span>j<span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.</span><span class="op">)</span></span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>          fprintf <span class="op">(</span>fp_components<span class="op">,</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                   <span class="st">"</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%d</span><span class="st">,</span><span class="sc">%d</span><span class="st">,</span><span class="sc">%g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                   t<span class="op">,</span> j <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> j <span class="op">==</span> main_component <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span><span class="op">,</span> cells<span class="op">[</span>j<span class="op">],</span> volume<span class="op">[</span>j<span class="op">],</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                   cbrt <span class="op">(</span><span class="fl">3.</span><span class="op">*</span>volume<span class="op">[</span>j<span class="op">]/(</span><span class="fl">4.</span><span class="op">*</span>pi<span class="op">)),</span> xmoment<span class="op">[</span>j<span class="op">]/</span>volume<span class="op">[</span>j<span class="op">],</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                   momentum<span class="op">[</span>j<span class="op">]/</span>volume<span class="op">[</span>j<span class="op">],</span> xmin<span class="op">[</span>j<span class="op">],</span> xmax<span class="op">[</span>j<span class="op">]);</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> j <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> j <span class="op">&lt;</span> n<span class="op">;</span> j<span class="op">++)</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">(</span>j <span class="op">!=</span> main_component <span class="op">&amp;&amp;</span> volume<span class="op">[</span>j<span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="dt">double</span> radius <span class="op">=</span> cbrt <span class="op">(</span><span class="fl">3.</span><span class="op">*</span>volume<span class="op">[</span>j<span class="op">]/(</span><span class="fl">4.</span><span class="op">*</span>pi<span class="op">));</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="op">(</span>radius <span class="op">&gt;</span> r_big<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>          r_big <span class="op">=</span> radius<span class="op">;</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>          u_big <span class="op">=</span> momentum<span class="op">[</span>j<span class="op">]/</span>volume<span class="op">[</span>j<span class="op">];</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>          x_big <span class="op">=</span> xmoment<span class="op">[</span>j<span class="op">]/</span>volume<span class="op">[</span>j<span class="op">];</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="op">}</span></span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="op">}</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">}</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="co">/* ---- jet tip and its cap velocity ----------------------------------- */</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> ztip <span class="op">=</span> <span class="op">-</span>HUGE<span class="op">;</span></span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  foreach <span class="op">(</span>reduction<span class="op">(</span>max<span class="op">:</span>ztip<span class="op">))</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="op">((</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[])</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">&amp;&amp;</span> y <span class="op">&lt;</span> RTIP <span class="op">&amp;&amp;</span> x <span class="op">&gt;</span> ztip<span class="op">)</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      ztip <span class="op">=</span> x<span class="op">;</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> vol_cap <span class="op">=</span> <span class="fl">0.</span><span class="op">,</span> mom_cap <span class="op">=</span> <span class="fl">0.</span><span class="op">,</span> r_cap <span class="op">=</span> <span class="fl">0.</span><span class="op">;</span></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>ztip <span class="op">&gt;</span> <span class="op">-</span>HUGE<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    foreach <span class="op">(</span>reduction<span class="op">(+:</span>vol_cap<span class="op">)</span> reduction<span class="op">(+:</span>mom_cap<span class="op">)</span> reduction<span class="op">(</span>max<span class="op">:</span>r_cap<span class="op">))</span></span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="cf">if</span> <span class="op">((</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[])</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">&amp;&amp;</span> y <span class="op">&lt;</span> RTIP <span class="op">&amp;&amp;</span> x <span class="op">&gt;</span> ztip <span class="op">-</span> CAPDEPTH<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="dt">double</span> dV <span class="op">=</span> <span class="fl">2.</span><span class="op">*</span>pi<span class="op">*</span>y<span class="op">*</span>sq<span class="op">(</span>Delta<span class="op">)*</span>clamp <span class="op">(</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[],</span> <span class="fl">0.</span><span class="op">,</span> <span class="fl">1.</span><span class="op">);</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        vol_cap <span class="op">+=</span> dV<span class="op">;</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        mom_cap <span class="op">+=</span> dV<span class="op">*</span>u<span class="op">.</span>x<span class="op">[];</span></span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="op">(</span>y <span class="op">&gt;</span> r_cap<span class="op">)</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>          r_cap <span class="op">=</span> y<span class="op">;</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      <span class="op">}</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">}</span></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="co">/* ---- jet radius at the undisturbed-surface station x = 0 ------------ */</span></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="co">/* Near the axis at x = 0 the only interface is the jet surface (before</span></span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">     jet crossing the slab is inside the gas cavity and holds none), so the</span></span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">     minimum interface radius in the slab IS the jet radius there. The</span></span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">     f-in-(0.01,0.99) interface test is symmetric under the gas/liquid</span></span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">     convention flip, so it needs no 1-f. */</span></span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> rjet0 <span class="op">=</span> HUGE<span class="op">;</span></span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  foreach <span class="op">(</span>reduction<span class="op">(</span>min<span class="op">:</span>rjet0<span class="op">))</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="op">(</span>f<span class="op">[]</span> <span class="op">&gt;</span> <span class="fl">0.01</span> <span class="op">&amp;&amp;</span> f<span class="op">[]</span> <span class="op">&lt;</span> <span class="fl">0.99</span> <span class="op">&amp;&amp;</span> fabs<span class="op">(</span>x<span class="op">)</span> <span class="op">&lt;=</span> Z0_SLAB <span class="op">&amp;&amp;</span> y <span class="op">&lt;</span> RTIP <span class="op">&amp;&amp;</span></span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        y <span class="op">&lt;</span> rjet0<span class="op">)</span></span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      rjet0 <span class="op">=</span> y<span class="op">;</span></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">double</span> kinetic <span class="op">=</span> <span class="fl">0.</span><span class="op">;</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  foreach <span class="op">(</span>reduction<span class="op">(+:</span>kinetic<span class="op">))</span></span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    kinetic <span class="op">+=</span> <span class="fl">2.</span><span class="op">*</span>pi<span class="op">*</span>y<span class="op">*</span>sq<span class="op">(</span>Delta<span class="op">)*</span>clamp <span class="op">(</span><span class="fl">1.</span> <span class="op">-</span> f<span class="op">[],</span> <span class="fl">0.</span><span class="op">,</span> <span class="fl">1.</span><span class="op">)*</span></span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>               <span class="op">(</span>sq<span class="op">(</span>u<span class="op">.</span>x<span class="op">[])</span> <span class="op">+</span> sq<span class="op">(</span>u<span class="op">.</span>y<span class="op">[]))/</span><span class="fl">2.</span><span class="op">;</span></span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>pid<span class="op">()</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> fp_jet<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fprintf <span class="op">(</span>fp_jet<span class="op">,</span></span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             <span class="st">"</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%d</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g</span><span class="st">,</span><span class="sc">%.10g\n</span><span class="st">"</span><span class="op">,</span></span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             t<span class="op">,</span> ztip <span class="op">&gt;</span> <span class="op">-</span>HUGE <span class="op">?</span> ztip <span class="op">:</span> nodata<span class="op">,</span></span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             vol_cap <span class="op">&gt;</span> <span class="fl">0.</span> <span class="op">?</span> mom_cap<span class="op">/</span>vol_cap <span class="op">:</span> nodata<span class="op">,</span></span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             r_cap<span class="op">,</span> vol_cap<span class="op">,</span> rjet0 <span class="op">&lt;</span> HUGE <span class="op">?</span> rjet0 <span class="op">:</span> nodata<span class="op">,</span></span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>             kinetic<span class="op">,</span> n<span class="op">,</span> r_big<span class="op">,</span> u_big<span class="op">,</span> x_big<span class="op">);</span></span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fflush <span class="op">(</span>fp_jet<span class="op">);</span></span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="op">(</span>fp_components<span class="op">)</span></span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>      fflush <span class="op">(</span>fp_components<span class="op">);</span></span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">}</span></span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>n <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    free <span class="op">(</span>volume<span class="op">);</span> free <span class="op">(</span>momentum<span class="op">);</span> free <span class="op">(</span>xmoment<span class="op">);</span></span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    free <span class="op">(</span>cells<span class="op">);</span> free <span class="op">(</span>xmin<span class="op">);</span> free <span class="op">(</span>xmax<span class="op">);</span></span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="op">}</span></span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="co">/* deliberately no early return: every case runs to its horizon</span></span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">     (DETACH_STOP=0 also disables the base classifier's stop) */</span></span>
+<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">}</span></span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>event dropmap_close <span class="op">(</span>t <span class="op">=</span> end<span class="op">)</span></span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">{</span></span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>fp_components<span class="op">)</span> <span class="op">{</span> fclose <span class="op">(</span>fp_components<span class="op">);</span> fp_components <span class="op">=</span> NULL<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="cf">if</span> <span class="op">(</span>fp_jet<span class="op">)</span>        <span class="op">{</span> fclose <span class="op">(</span>fp_jet<span class="op">);</span>        fp_jet <span class="op">=</span> NULL<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="op">}</span></span></code></pre></div></div>
+
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-left">
+              <a href="https://basilisk.fr/sandbox/vatsal/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/logoBasilisk_TransparentBackground.png" alt="Basilisk C" class="footer-logo">
+              </a>
+              <a href="https://pof.tnw.utwente.nl/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/LogoPof_transparent_white.png" alt="Physics of Fluids" class="footer-logo pof-logo">
+              </a>
+              <a href="https://www.utwente.nl/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/UT_Logo_2400_Sta_White_EN.png" alt="University of Twente" class="footer-logo">
+              </a>
+              <a href="https://www.vatsalsanjay.com/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/Logo_Vatsal_v3_OutLine.png" alt="Vatsal Sanjay" class="footer-logo">
+              </a>
+            </div>
+            <div class="footer-center">
+              <p class="copyright-text">
+                &copy; Copyright<br>
+                CoMPhy Lab 2025
+              </p>
+            </div>
+            <div class="footer-right">
+              <!-- NOTE: Social media links below are organization-specific. Customize for your organization. -->
+              <a href="https://scholar.google.com/citations?user=tHb_qZoAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar Profile">
+                <i class="ai ai-google-scholar" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://github.com/comphy-lab" target="_blank" rel="noopener noreferrer" aria-label="GitHub Organization">
+                <i class="fa-brands fa-github" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://www.youtube.com/@CoMPhyLab" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+                <i class="fa-brands fa-youtube" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://x.com/VatsalSanjay" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) Profile">
+                <i class="fa-brands fa-x-twitter" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://bsky.app/profile/comphy-lab.org" target="_blank" rel="noopener noreferrer" aria-label="Bluesky Profile">
+                <i class="fa-brands fa-bluesky" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://github.com/comphy-lab/Asymmetries-in-coalescence/edit/main/simulationCases/burstingBubbleInfiniteRr.c" class="edit-link" aria-label="Edit this page on GitHub">
+                <i class="fa-brands fa-github"></i> Edit this page
+              </a>
+            </div>
+          </footer>
+    </div>  
+
+    <!-- Command Palette -->
+    <div id="simple-command-palette" class="simple-command-palette" style="display: none;">
+        <div class="simple-command-palette-backdrop"></div>
+        <div class="simple-command-palette-modal">
+            <input type="text" id="command-palette-input" placeholder="Type a command..." autocomplete="off">
+            <div id="command-palette-results" class="command-palette-results"></div>
+            <div class="command-palette-footer">
+                <span class="command-palette-footer-item"><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
+                <span class="command-palette-footer-item"><kbd>enter</kbd> to select</span>
+                <span class="command-palette-footer-item"><kbd>esc</kbd> to close</span>
+            </div>
+        </div>
+    </div>
+
+
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+    // Add copy button to each code block container
+    const codeBlocks = document.querySelectorAll('.code-block-container pre');
+    codeBlocks.forEach(function(codeBlock, index) {
+        // Create button element
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy code to clipboard');
+        button.setAttribute('data-copy-state', 'copy');
+        
+        // Get the code block container (parent of the pre)
+        const container = codeBlock.parentNode;
+        
+        // Add the button to the container
+        container.appendChild(button);
+        
+        // Set up click event
+        button.addEventListener('click', async function() {
+            const codeText = codeBlock.textContent;
+            
+            try {
+                // Try to use the modern clipboard API first
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(codeText);
+                    updateButtonState(button, 'success');
+                } else {
+                    // Fall back to the deprecated execCommand method
+                    const textarea = document.createElement('textarea');
+                    textarea.value = codeText;
+                    textarea.style.position = 'fixed';  // Prevent scrolling to the bottom
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    
+                    if (successful) {
+                        updateButtonState(button, 'success');
+                    } else {
+                        updateButtonState(button, 'error');
+                    }
+                }
+            } catch (err) {
+                console.error('Copy failed:', err);
+                updateButtonState(button, 'error');
+            }
+        });
+    });
+    
+    // Function to update button state
+    function updateButtonState(button, state) {
+        if (state === 'success') {
+            button.textContent = 'Copied!';
+            button.classList.add('copied');
+        } else if (state === 'error') {
+            button.textContent = 'Error!';
+            button.classList.add('error');
+        }
+        
+        // Reset button state after 2 seconds
+        setTimeout(function() {
+            button.textContent = 'Copy';
+            button.classList.remove('copied', 'error');
+        }, 2000);
+    }
+});
+</script>
+        </body>
+</html>

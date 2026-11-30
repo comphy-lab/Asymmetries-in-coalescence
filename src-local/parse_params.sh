@@ -149,6 +149,211 @@ get_param() {
 }
 
 # ==============================================================================
+# Function: load_sweep_file
+#
+# Description:
+#   Read a sweep configuration file as data. The file is never sourced or
+#   evaluated, so a sweep file cannot run shell code in the caller, including
+#   under --dry-run. Every launcher must load sweep files through this
+#   function.
+#
+#   Accepted lines (anything else is an error):
+#     # comment, or blank
+#     BASE_CONFIG=<path>          characters [A-Za-z0-9._/+-], not starting
+#                                 with '-'
+#     CASE_START=<NNNN>           1000-9999
+#     CASE_END=<NNNN>             1000-9999
+#     OUTPUT_TEMPLATE=<template>  characters [A-Za-z0-9._/+{}-], not
+#                                 starting with '-'
+#     SWEEP_<name>=<v1>,<v2>,...  <name> a shell identifier other than
+#                                 CaseNo/FILE/FILES; each value matches
+#                                 (-[0-9.]|[A-Za-z0-9._+])[A-Za-z0-9._+-]* (no
+#                                 empty entries)
+#   Inline "# ..." comments, surrounding whitespace and one pair of matching
+#   surrounding quotes are stripped from values. Duplicate keys are rejected.
+#   The value character sets exclude shell metacharacters and the sed
+#   delimiter/escape characters (| \ &) used when the launchers write case
+#   files.
+#
+# Parameters:
+#   $1 - Path to the sweep configuration file
+#
+# Returns:
+#   0 on success, 1 on a missing file or any invalid line. On failure the
+#   output variables are left unset/empty.
+#
+# Side Effects (globals):
+#   BASE_CONFIG, CASE_START, CASE_END, OUTPUT_TEMPLATE  (empty if omitted)
+#   SWEEP_VARS[]    sweep variable names, in file order (without SWEEP_)
+#   SWEEP_VALUES[]  matching comma-separated value lists, whitespace removed
+#
+# Example:
+#   load_sweep_file "$SWEEP_FILE" || exit 1
+#   echo "$BASE_CONFIG $CASE_START-$CASE_END ${SWEEP_VARS[*]}"
+# ==============================================================================
+load_sweep_file() {
+    local sweep_file=$1
+    local line key value lineno=0 item
+    local -A seen=()
+    local -a new_vars=() new_values=() items=() clean=()
+    local base_config="" case_start="" case_end="" output_template=""
+    # A leading '-' must be followed by a digit or '.', so no value can be
+    # read as an option (echo -n/-e/-E, xargs, sed) by downstream tools.
+    local token_re='^(-[0-9.]|[A-Za-z0-9._+])[A-Za-z0-9._+-]*$'
+    local name
+
+    BASE_CONFIG=""
+    CASE_START=""
+    CASE_END=""
+    OUTPUT_TEMPLATE=""
+    SWEEP_VARS=()
+    SWEEP_VALUES=()
+
+    if [ ! -f "$sweep_file" ]; then
+        echo "ERROR: Sweep file not found: $sweep_file" >&2
+        return 1
+    fi
+    if [ ! -r "$sweep_file" ]; then
+        echo "ERROR: Sweep file not readable: $sweep_file" >&2
+        return 1
+    fi
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        lineno=$((lineno + 1))
+        line=${line%$'\r'}
+        # Values cannot contain '#', so everything after it is a comment.
+        line=${line%%#*}
+        # Trim surrounding whitespace.
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [ -z "$line" ] && continue
+
+        if ! [[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+            echo "ERROR: $sweep_file:$lineno: expected KEY=VALUE, got: $line" >&2
+            return 1
+        fi
+        key=${BASH_REMATCH[1]}
+        value=${BASH_REMATCH[2]}
+
+        # Strip one pair of matching surrounding quotes.
+        if [[ "$value" =~ ^\"(.*)\"$ ]] || [[ "$value" =~ ^\'(.*)\'$ ]]; then
+            value=${BASH_REMATCH[1]}
+        fi
+
+        if [ -n "${seen[$key]+x}" ]; then
+            echo "ERROR: $sweep_file:$lineno: duplicate key $key" >&2
+            return 1
+        fi
+        seen[$key]=1
+
+        case "$key" in
+            BASE_CONFIG)
+                if ! [[ "$value" =~ ^[A-Za-z0-9._/+][A-Za-z0-9._/+-]*$ ]]; then
+                    echo "ERROR: $sweep_file:$lineno: invalid BASE_CONFIG path: $value" >&2
+                    return 1
+                fi
+                base_config=$value
+                ;;
+            CASE_START|CASE_END)
+                if ! [[ "$value" =~ ^[1-9][0-9]{3}$ ]]; then
+                    echo "ERROR: $sweep_file:$lineno: $key must be a 4-digit integer, got: $value" >&2
+                    return 1
+                fi
+                if [ "$key" = CASE_START ]; then case_start=$value; else case_end=$value; fi
+                ;;
+            OUTPUT_TEMPLATE)
+                if ! [[ "$value" =~ ^[A-Za-z0-9._/+{}][A-Za-z0-9._/+{}-]*$ ]]; then
+                    echo "ERROR: $sweep_file:$lineno: invalid OUTPUT_TEMPLATE: $value" >&2
+                    return 1
+                fi
+                output_template=$value
+                ;;
+            SWEEP_?*)
+                name=${key#SWEEP_}
+                # The suffix becomes a parameter-file key, so it must satisfy
+                # parse_param_file's identifier rule. CaseNo is allocated by
+                # the launcher and names the case directory; FILE/FILES are
+                # reserved by parse_param_file.
+                if ! [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+                    echo "ERROR: $sweep_file:$lineno: invalid sweep variable name $name" >&2
+                    return 1
+                fi
+                case "$name" in
+                    CaseNo|FILE|FILES)
+                        echo "ERROR: $sweep_file:$lineno: $name cannot be swept" >&2
+                        return 1
+                        ;;
+                esac
+                # read drops a trailing empty field, so reject it explicitly.
+                if [[ -z "$value" || "$value" =~ ,[[:space:]]*$ ]]; then
+                    echo "ERROR: $sweep_file:$lineno: $key has an empty value" >&2
+                    return 1
+                fi
+                IFS=',' read -r -a items <<< "$value"
+                clean=()
+                for item in "${items[@]}"; do
+                    item="${item#"${item%%[![:space:]]*}"}"
+                    item="${item%"${item##*[![:space:]]}"}"
+                    if ! [[ "$item" =~ $token_re ]]; then
+                        echo "ERROR: $sweep_file:$lineno: invalid value '$item' for $key (allowed: [A-Za-z0-9._+-])" >&2
+                        return 1
+                    fi
+                    clean+=("$item")
+                done
+                new_vars+=("$name")
+                new_values+=("$(IFS=','; printf '%s' "${clean[*]}")")
+                ;;
+            *)
+                echo "ERROR: $sweep_file:$lineno: unsupported key $key (allowed: BASE_CONFIG, CASE_START, CASE_END, OUTPUT_TEMPLATE, SWEEP_<name>)" >&2
+                return 1
+                ;;
+        esac
+    done < "$sweep_file"
+
+    BASE_CONFIG=$base_config
+    CASE_START=$case_start
+    CASE_END=$case_end
+    OUTPUT_TEMPLATE=$output_template
+    SWEEP_VARS=("${new_vars[@]+"${new_vars[@]}"}")
+    SWEEP_VALUES=("${new_values[@]+"${new_values[@]}"}")
+    return 0
+}
+
+# ==============================================================================
+# Function: set_case_param
+#
+# Description:
+#   Set KEY=VALUE in a generated case file so that parse_param_file reads
+#   VALUE back. Every existing assignment of KEY, with any spacing around the
+#   key or '=', is removed and one assignment is appended on its own line. A
+#   final line without a newline is terminated first, so the appended line can
+#   never merge with it.
+#
+# Parameters:
+#   $1 - Case parameter file (modified in place)
+#   $2 - Key (shell identifier)
+#   $3 - Value (already validated by load_sweep_file / the caller)
+#
+# Returns:
+#   0 on success, 1 on an invalid key or a failed write.
+# ==============================================================================
+set_case_param() {
+    local file=$1 key=$2 value=$3
+    if ! [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+        echo "ERROR: invalid parameter key '$key'" >&2
+        return 1
+    fi
+    # Edit in place with sed, as the launchers always have: the file keeps its
+    # mode, and sed treats it as text even if it contains odd bytes.
+    sed -i'.bak' "/^[[:space:]]*${key}[[:space:]]*=/d" "$file" || return 1
+    rm -f "${file}.bak"
+    if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then
+        printf '\n' >> "$file" || return 1
+    fi
+    printf '%s=%s\n' "$key" "$value" >> "$file"
+}
+
+# ==============================================================================
 # Function: generate_sweep_cases
 #
 # Description:
@@ -188,8 +393,8 @@ generate_sweep_cases() {
         return 1
     fi
 
-    # Source the sweep file to get variables
-    source "$sweep_file"
+    # Read the sweep file as data; never source it.
+    load_sweep_file "$sweep_file" || return 1
 
     # Check if BASE_CONFIG is defined
     if [ -z "${BASE_CONFIG:-}" ]; then
@@ -198,29 +403,14 @@ generate_sweep_cases() {
     fi
 
     # Parse base configuration
-    parse_param_file "$BASE_CONFIG"
+    parse_param_file "$BASE_CONFIG" || return 1
 
     # Create temporary directory for generated cases
-    local temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/sweep.XXXXXX")
+    local temp_dir
+    temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/sweep.XXXXXX") || return 1
 
-    # Extract sweep variables from the sweep file
-    # Match lines like: SWEEP_varname=value1,value2,value3
-    local sweep_vars=()
-    local sweep_values=()
-
-    while IFS='=' read -r line; do
-        # Remove comments
-        line=$(echo "$line" | sed 's/#.*//')
-        [ -z "$line" ] && continue
-
-        # Match SWEEP_* variables using regex
-        if [[ "$line" =~ ^[[:space:]]*SWEEP_([^=]+)=(.+)$ ]]; then
-            var_name="${BASH_REMATCH[1]}"
-            var_values="${BASH_REMATCH[2]}"
-            sweep_vars+=("$var_name")
-            sweep_values+=("$var_values")
-        fi
-    done < "$sweep_file"
+    local sweep_vars=("${SWEEP_VARS[@]+"${SWEEP_VARS[@]}"}")
+    local sweep_values=("${SWEEP_VALUES[@]+"${SWEEP_VALUES[@]}"}")
 
     if [ ${#sweep_vars[@]} -eq 0 ]; then
         echo "ERROR: No SWEEP_* variables found in $sweep_file" >&2
@@ -253,20 +443,14 @@ generate_sweep_cases() {
             local output_dir="${OUTPUT_TEMPLATE:-}"
 
             # Copy base config
-            cp "$BASE_CONFIG" "$case_file"
+            cp -- "$BASE_CONFIG" "$case_file" || return 1
 
             # Override with sweep values and build output directory path
             for i in "${!sweep_vars[@]}"; do
                 local var="${sweep_vars[$i]}"
                 local val="${current_values[$i]}"
 
-                # Replace in parameter file (or append if not present)
-                if grep -q "^${var}=" "$case_file"; then
-                    sed -i'.bak' "s|^${var}=.*|${var}=${val}|" "$case_file"
-                else
-                    echo "${var}=${val}" >> "$case_file"
-                fi
-                rm -f "${case_file}.bak"
+                set_case_param "$case_file" "$var" "$val" || return 1
 
                 # Replace placeholder in output template: {varname} -> value
                 output_dir="${output_dir//\{${var}\}/${val}}"
@@ -274,16 +458,11 @@ generate_sweep_cases() {
 
             # Set output directory in the case file
             if [ -n "$output_dir" ]; then
-                if grep -q "^output_dir=" "$case_file"; then
-                    sed -i'.bak' "s|^output_dir=.*|output_dir=${output_dir}|" "$case_file"
-                else
-                    echo "output_dir=${output_dir}" >> "$case_file"
-                fi
+                set_case_param "$case_file" output_dir "$output_dir" || return 1
             fi
-            rm -f "${case_file}.bak"
 
-            ((case_num++))
-            return
+            case_num=$((case_num + 1))
+            return 0
         fi
 
         # Recursive case: iterate through values for current variable
@@ -292,12 +471,16 @@ generate_sweep_cases() {
 
         for val in "${value_array[@]}"; do
             val=$(echo "$val" | xargs)  # Trim whitespace
-            generate_recursive $((depth + 1)) "${current_values[@]}" "$val"
+            generate_recursive $((depth + 1)) ${current_values[@]+"${current_values[@]}"} "$val" || return 1
         done
     }
 
     # Start recursion with depth 0 and no accumulated values
-    generate_recursive 0
+    if ! generate_recursive 0; then
+        echo "ERROR: failed to generate sweep cases from $sweep_file" >&2
+        rm -rf "$temp_dir"
+        return 1
+    fi
 
     echo "$temp_dir"
     return 0

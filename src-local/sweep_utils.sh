@@ -14,8 +14,9 @@
 #
 # Usage:
 #   source src-local/sweep_utils.sh
-#   source "$SWEEP_FILE"  # Get BASE_CONFIG, CASE_START, CASE_END
-#   extract_sweep_variables "$SWEEP_FILE"
+#   source src-local/parse_params.sh
+#   extract_sweep_variables "$SWEEP_FILE"  # BASE_CONFIG, CASE_*, SWEEP_*
+#   (Never `source "$SWEEP_FILE"`: sweep files are data, not shell code.)
 #   validate_case_range "$CASE_START" "$CASE_END"
 #   setup_sweep_temp_dir "$SCRIPT_DIR"
 #   generate_sweep_combinations
@@ -38,38 +39,21 @@ SWEEP_COMBINATION_COUNT=0
 SWEEP_CASE_FILES=()
 
 # ============================================================
-# Extract SWEEP_* variables from a sweep file
-# Sets: SWEEP_VARS[], SWEEP_VALUES[]
+# Extract SWEEP_* variables from a sweep file (via load_sweep_file)
+# Sets: SWEEP_VARS[], SWEEP_VALUES[], BASE_CONFIG, CASE_START, CASE_END
 # Usage: extract_sweep_variables <sweep_file>
 # ============================================================
 extract_sweep_variables() {
     local sweep_file="$1"
 
-    if [ ! -f "$sweep_file" ]; then
-        echo "ERROR: Sweep file not found: $sweep_file" >&2
+    if ! declare -F load_sweep_file >/dev/null; then
+        echo "ERROR: load_sweep_file not defined; source src-local/parse_params.sh first" >&2
         return 1
     fi
 
-    # Reset arrays
-    SWEEP_VARS=()
-    SWEEP_VALUES=()
-
-    # Read sweep file and extract SWEEP_* variables
-    while IFS='=' read -r key value; do
-        # Skip comments and empty lines
-        [[ "${key:-}" =~ ^[[:space:]]*# ]] && continue
-        [[ -z "${key:-}" ]] && continue
-
-        # Match SWEEP_* variables
-        if [[ "$key" =~ ^[[:space:]]*SWEEP_([^=]+) ]]; then
-            local var_name="${BASH_REMATCH[1]}"
-            # Remove inline comments and whitespace
-            value=$(echo "${value:-}" | sed 's/#.*//' | xargs)
-
-            SWEEP_VARS+=("$var_name")
-            SWEEP_VALUES+=("$value")
-        fi
-    done < "$sweep_file"
+    # Data-only parse: sets BASE_CONFIG, CASE_START, CASE_END,
+    # OUTPUT_TEMPLATE, SWEEP_VARS[], SWEEP_VALUES[] without executing the file.
+    load_sweep_file "$sweep_file" || return 1
 
     if [ ${#SWEEP_VARS[@]} -eq 0 ]; then
         echo "ERROR: No SWEEP_* variables found in $sweep_file" >&2
@@ -150,7 +134,8 @@ setup_sweep_temp_dir() {
 
 # ============================================================
 # Generate all parameter combinations (Cartesian product)
-# Requires: SWEEP_VARS[], SWEEP_VALUES[], BASE_CONFIG, CASE_START
+# Requires: SWEEP_VARS[], SWEEP_VALUES[], BASE_CONFIG, CASE_START, and
+#           set_case_param from src-local/parse_params.sh
 # Sets: SWEEP_CASE_FILES[], SWEEP_COMBINATION_COUNT
 # Usage: generate_sweep_combinations [verbose]
 # ============================================================
@@ -188,27 +173,19 @@ generate_sweep_combinations() {
             local case_file="${SWEEP_TEMP_DIR}/case_$(printf "%04d" "$SWEEP_CASE_NUM").params"
 
             # Copy base config
-            cp "$BASE_CONFIG" "$case_file"
+            cp -- "$BASE_CONFIG" "$case_file" || return 1
 
             # Override CaseNo
-            if grep -q "^CaseNo=" "$case_file"; then
-                sed -i'.bak' "s|^CaseNo=.*|CaseNo=${SWEEP_CASE_NUM}|" "$case_file"
-            else
-                echo "CaseNo=${SWEEP_CASE_NUM}" >> "$case_file"
-            fi
-            rm -f "${case_file}.bak"
+            # set_case_param removes every spelling of CaseNo, so a base file
+            # cannot make two combinations share a case directory.
+            set_case_param "$case_file" CaseNo "$SWEEP_CASE_NUM" || return 1
 
             # Override with sweep values
             for i in "${!SWEEP_VARS[@]}"; do
                 local var="${SWEEP_VARS[$i]}"
                 local val="${current_values[$i]}"
 
-                if grep -q "^${var}=" "$case_file"; then
-                    sed -i'.bak' "s|^${var}=.*|${var}=${val}|" "$case_file"
-                else
-                    echo "${var}=${val}" >> "$case_file"
-                fi
-                rm -f "${case_file}.bak"
+                set_case_param "$case_file" "$var" "$val" || return 1
             done
 
             SWEEP_CASE_FILES+=("$case_file")
@@ -224,7 +201,7 @@ generate_sweep_combinations() {
             fi
 
             SWEEP_CASE_NUM=$((SWEEP_CASE_NUM + 1))
-            return
+            return 0
         fi
 
         # Recursive case: iterate through values for current variable
@@ -233,12 +210,15 @@ generate_sweep_combinations() {
 
         for val in "${value_array[@]}"; do
             val=$(echo "$val" | xargs)  # Trim whitespace
-            _generate_combinations_recursive $((depth + 1)) "${current_values[@]}" "$val"
+            _generate_combinations_recursive $((depth + 1)) ${current_values[@]+"${current_values[@]}"} "$val" || return 1
         done
     }
 
     # Start recursion
-    _generate_combinations_recursive 0
+    if ! _generate_combinations_recursive 0; then
+        echo "ERROR: failed to generate sweep cases" >&2
+        return 1
+    fi
 
     return 0
 }
