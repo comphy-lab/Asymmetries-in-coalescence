@@ -337,6 +337,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -426,315 +427,530 @@ window.baseDomain = "https://comphy-lab.org/Asymmetries-in-coalescence";
                                 
                                 
                 
-                <h1
-                id="asymmetries-in-coalescence">Asymmetries-in-coalescence</h1>
-                <p>Asymmetries in coalescence: size asymmetry. Still
-                axially symmetric.</p>
-                <h2 id="basilisk-required">Basilisk (Required)</h2>
-                <p>First-time install (or reinstall):</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-13 <span class="at">--hard</span></span></code></pre></div></div>
-                <p>Subsequent runs (reuses existing
-                <code>basilisk/</code> if same ref):</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-13</span></code></pre></div></div>
-                <blockquote>
-                <p><strong>Note</strong>: Replace
-                <code>v2026-01-13</code> with the <a
-                href="https://github.com/comphy-lab/basilisk-C/releases">latest
-                release tag</a>.</p>
-                </blockquote>
-                <h2 id="repository-structure">Repository Structure</h2>
-                <div class="repository-structure">
-                <ul>
-                <li><strong><a
-                href="simulationCases">simulationCases/</a></strong> -
-                Main simulation code
-                <ul>
-                <li><strong><a
-                href="simulationCases/coalescenceBubble.c.html">coalescenceBubble.c</a></strong>
-                - Primary simulation (production runs)</li>
-                <li><strong><a
-                href="simulationCases/coalescenceBubble-tag.c.html">coalescenceBubble-tag.c</a></strong>
-                - Extended version with shape tracking</li>
-                </ul></li>
-                <li><strong><a href="src-local">src-local/</a></strong>
-                - Custom Basilisk headers
-                <ul>
-                <li><strong><a
-                href="src-local/two-phase-tag.h.html">two-phase-tag.h</a></strong>
-                - Two-phase flow with interface tagging</li>
-                <li><strong><a
-                href="src-local/parse_params.sh.html">parse_params.sh</a></strong>
-                - Parameter file parsing library</li>
-                </ul></li>
-                <li><strong><a
-                href="postProcess">postProcess/</a></strong> -
-                Post-processing tools
-                <ul>
-                <li><strong><a
-                href="postProcess/getData-generic.c.html">getData-generic.c</a></strong>
-                - Field extraction on structured grids</li>
-                <li><strong><a
-                href="postProcess/getFacet.c.html">getFacet.c</a></strong>
-                - Interface geometry extraction</li>
-                <li><strong><a
-                href="postProcess/getCOM.c.html">getCOM.c</a></strong> -
-                Center of mass extraction</li>
-                <li><strong><a
-                href="postProcess/Video-generic.py.html">Video-generic.py</a></strong>
-                - Frame-by-frame visualization pipeline</li>
-                </ul></li>
-                <li><strong><a
-                href="runSimulation.sh.html">runSimulation.sh</a></strong>
-                - Single case runner (OpenMP/MPI)</li>
-                <li><strong><a
-                href="runParameterSweep.sh.html">runParameterSweep.sh</a></strong>
-                - Parameter sweep runner</li>
-                <li><strong><a
-                href="runPostProcess-Ncases.sh.html">runPostProcess-Ncases.sh</a></strong>
-                - Batch post-processing runner</li>
-                <li><strong><a
-                href="default.params.html">default.params</a></strong> -
-                Single-case configuration</li>
-                <li><strong><a
-                href="sweep.params.html">sweep.params</a></strong> -
-                Sweep configuration template</li>
-                <li><strong><a
-                href="runSweepSnellius.sbatch.html">runSweepSnellius.sbatch</a></strong>
-                - SLURM script for Snellius HPC</li>
-                <li><strong><a
-                href="runSweepHamilton.sbatch.html">runSweepHamilton.sbatch</a></strong>
-                - SLURM script for Hamilton HPC</li>
-                </ul>
-                </div>
-                <h2 id="simulation-files">Simulation Files</h2>
-                <p>This project contains two simulation files:</p>
-                <h3 id="coalescencebubble.c-primary">coalescenceBubble.c
-                (Primary)</h3>
-                <p>The main simulation file used for all production
-                runs. Outputs: - <code>i dt t ke Xc Vcm</code> (6
-                columns)</p>
-                <h3
-                id="coalescencebubble-tag.c-optional">coalescenceBubble-tag.c
-                (Optional)</h3>
-                <p>An extended version with interface tagging for
-                detailed shape tracking. Uses <code>tag.h</code> to
-                identify and track only the largest connected bubble
-                region (filters out satellite droplets). Outputs
-                additional geometric measurements: -
-                <code>i dt t ke Xc Vcm Re ZNp ZSp</code> (9 columns) -
-                <code>Re</code>: Equatorial radius at center of mass -
-                <code>ZNp</code>: North pole position (positive x on
-                axis) - <code>ZSp</code>: South pole position (negative
-                x on axis)</p>
-                <p><strong>Note:</strong> All cases in this project are
-                run with <code>coalescenceBubble.c</code>. The
-                <code>-tag.c</code> variant is provided as an optional
-                alternative for cases requiring detailed shape
-                tracking.</p>
-                <h2
-                id="why-coalescencebubble.c-not-coalescencebubble-tag.c">Why
-                coalescenceBubble.c (not coalescenceBubble-tag.c)</h2>
-                <p>The running scripts use
-                <code>coalescenceBubble.c</code> because:</p>
-                <ol type="1">
-                <li><strong><code>distance.h</code> is incompatible with
-                MPI</strong> - The <code>distance.h</code> header (used
-                for computing initial conditions from shape files)
-                cannot be compiled with <code>-D_MPI=1</code></li>
-                <li><strong>OpenMP is compatible</strong> -
-                <code>distance.h</code> works fine with OpenMP
-                (<code>-fopenmp</code>)</li>
-                <li><strong>Two-stage execution</strong> - We first run
-                briefly with OpenMP to generate the restart file with
-                initial conditions, then run the full simulation with
-                MPI (which restores from the restart file, bypassing
-                <code>distance.h</code>)</li>
-                </ol>
-                <p>The <code>coalescenceBubble-tag.c</code> file
-                additionally uses <code>tag.h</code> for tracking shape
-                metrics, which adds complexity not needed for basic
-                coalescence studies.</p>
-                <h2 id="running-with-scripts-recommended">Running with
-                Scripts (Recommended)</h2>
-                <h3 id="single-case">Single Case</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Serial execution (both stages: OpenMP for restart, then serial)</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runSimulation.sh</span> default.params</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MPI execution (Stage 1: OpenMP, Stage 2: MPI)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runSimulation.sh</span> <span class="at">--mpi</span> <span class="at">--cores</span> 8 default.params</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compile only (check for errors)</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runSimulation.sh</span> <span class="at">--compile-only</span> default.params</span></code></pre></div></div>
-                <h3 id="parameter-sweep">Parameter Sweep</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dry run (see parameter combinations)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runParameterSweep.sh</span> <span class="at">--dry-run</span></span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run all combinations (serial)</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runParameterSweep.sh</span> sweep.params</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with MPI (8 cores per case)</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runParameterSweep.sh</span> <span class="at">--mpi</span> <span class="at">--cores</span> 8 sweep.params</span></code></pre></div></div>
-                <h3 id="hpc-snellius">HPC (Snellius)</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Submit parameter sweep to SLURM</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> runSweepSnellius.sbatch</span></code></pre></div></div>
-                <h3 id="post-processing">Post-Processing</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Process multiple cases with default settings</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runPostProcess-Ncases.sh</span> 3000 3001 3002</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Process a range of cases</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runPostProcess-Ncases.sh</span> 3000-3010</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Process with 8 CPUs and custom snapshot count</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--CPUs</span> 8 <span class="at">--nGFS</span> 100 3000</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Skip video encoding (only generate frames)</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--skip-video-encode</span> 3000</span></code></pre></div></div>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dry run to preview commands</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--dry-run</span> 3000</span></code></pre></div></div>
-                <p><strong>C Helper Tools</strong> (must be compiled
-                before running):</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getFacet.c <span class="at">-o</span> postProcess/getFacet <span class="at">-lm</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getData-generic.c <span class="at">-o</span> postProcess/getData-generic <span class="at">-lm</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getCOM.c <span class="at">-o</span> postProcess/getCOM <span class="at">-lm</span></span></code></pre></div></div>
-                <ul>
-                <li><code>getFacet</code>: Extracts interface facets
-                using PLIC reconstruction</li>
-                <li><code>getData-generic</code>: Samples
-                velocity/strain-rate fields on structured grids</li>
-                <li><code>getCOM</code>: Computes center of mass
-                position and velocity</li>
-                </ul>
-                <p><strong>Output locations:</strong> -
-                <code>simulationCases/&lt;CaseNo&gt;/Video/</code> - PNG
-                frames -
-                <code>simulationCases/&lt;CaseNo&gt;/&lt;CaseNo&gt;_COMData.csv</code>
-                - COM time series -
-                <code>simulationCases/&lt;CaseNo&gt;/&lt;CaseNo&gt;.mp4</code>
-                - Encoded video</p>
-                <h3 id="command-line-parameters">Command Line
-                Parameters</h3>
-                <p>The simulation takes 6 arguments:
-                <code>OhOut RhoIn Rr MAXlevel tmax zWall</code> -
-                <code>OhOut</code>: Ohnesorge number for outer fluid,
-                based on the small-bubble radius <code>R_s</code> (e.g.,
-                1e-2) - <code>RhoIn</code>: Density ratio inner/outer
-                (e.g., 1e-3) - <code>Rr</code>: Radius ratio
-                <code>R_l/R_s</code> with <code>R_s = 1</code> and
-                <code>R_l = Rr</code>; available values: 1.00, 1.50,
-                2.00, 4.00, 8.00 (matching DataFiles) -
-                <code>MAXlevel</code>: Maximum refinement level (e.g.,
-                10) - <code>tmax</code>: Maximum simulation time (e.g.,
-                40.0) - <code>zWall</code>: Wall position (e.g.,
-                0.01)</p>
-                <h2 id="running-manually-legacy">Running Manually
-                (Legacy)</h2>
-                <p>There are two ways to run the codes:</p>
-                <ol type="1">
-                <li>Using the vanilla basilisk method:</li>
-                </ol>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
-                <ol start="2" type="1">
-                <li>Using the makefile (can be interactively run using
-                bview browser):</li>
-                </ol>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="va">CFLAGS</span><span class="op">=</span>-DDISPLAY=-1 <span class="fu">make</span> coalescenceBubble.tst</span></code></pre></div></div>
-                <p>Check the localhost on
-                coalescenceBubble/display.html. something like: <a
-                href="https://basilisk.fr/three.js/editor/index.html?ws://localhost:7100">https://basilisk.fr/three.js/editor/index.html?ws://localhost:7100</a>
-                and run interactively.</p>
-                <h3
-                id="to-run-using-openmp-please-use-the-flag--fopenmp">To
-                run using openMP, please use the flag -fopenmp</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span> <span class="at">-fopenmp</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
-                <p><strong>Note:</strong> The code will not directly
-                work with openmpi (with -D_MPI flag and mpirun). To do
-                that, please follow the procedure we use:</p>
-                <ol type="1">
-                <li>Run the following for a few timesteps (stop using
-                tmax=1e-2 or so)</li>
-                </ol>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span> <span class="at">-fopenmp</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1e-2 0.05</span></code></pre></div></div>
-                <p>This will generate a “restart” file</p>
-                <ol start="2" type="1">
-                <li>Do not delete the restart file. Now you can use
-                mpirun, like:</li>
-                </ol>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="va">CC99</span><span class="op">=</span><span class="st">&#39;mpicc -std=c99&#39;</span> <span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mpirun</span> <span class="at">-np</span> 8 ./coalescenceBubble 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
-                <h2 id="generated-documentation">Generated
-                Documentation</h2>
-                <h3 id="root-directory">Root Directory</h3>
-                <ul>
-                <li><a
-                href="default.params.html">default.params</a></li>
-                <li><a
-                href="runParameterSweep.sh.html">runParameterSweep.sh</a></li>
-                <li><a
-                href="runPostProcess-Ncases.sh.html">runPostProcess-Ncases.sh</a></li>
-                <li><a
-                href="runSimulation.sh.html">runSimulation.sh</a></li>
-                <li><a
-                href="runSweepHamilton-serial.sbatch.html">runSweepHamilton-serial.sbatch</a></li>
-                <li><a
-                href="runSweepHamilton.sbatch.html">runSweepHamilton.sbatch</a></li>
-                <li><a
-                href="runSweepSnellius-serial.sbatch.html">runSweepSnellius-serial.sbatch</a></li>
-                <li><a
-                href="runSweepSnellius.sbatch.html">runSweepSnellius.sbatch</a></li>
-                <li><a href="sweep.params.html">sweep.params</a></li>
-                </ul>
-                <h3 id="postprocess">postProcess</h3>
-                <ul>
-                <li><a
-                href="postProcess/Video-generic.py.html">postProcess/Video-generic.py</a></li>
-                <li><a
-                href="postProcess/getCOM.c.html">postProcess/getCOM.c</a></li>
-                <li><a
-                href="postProcess/getData-generic.c.html">postProcess/getData-generic.c</a></li>
-                <li><a
-                href="postProcess/getFacet.c.html">postProcess/getFacet.c</a></li>
-                </ul>
-                <h3 id="simulationcases">simulationCases</h3>
-                <ul>
-                <li><a
-                href="simulationCases/coalescenceBubble-tag.c.html">simulationCases/coalescenceBubble-tag.c</a></li>
-                <li><a
-                href="simulationCases/coalescenceBubble.c.html">simulationCases/coalescenceBubble.c</a></li>
-                </ul>
-                <h3 id="src-local">src-local</h3>
-                <ul>
-                <li><a
-                href="src-local/basilisk_version.sh.html">src-local/basilisk_version.sh</a></li>
-                <li><a
-                href="src-local/parse_params.sh.html">src-local/parse_params.sh</a></li>
-                <li><a
-                href="src-local/sweep_utils.sh.html">src-local/sweep_utils.sh</a></li>
-                <li><a
-                href="src-local/two-phase-tag.h.html">src-local/two-phase-tag.h</a></li>
-                </ul>
+                <h1 id="asymmetries-in-coalescence">Asymmetries-in-coalescence</h1>
+<p>Asymmetries in coalescence: size asymmetry. Still axially
+symmetric.</p>
+<h2 id="basilisk-required">Basilisk (Required)</h2>
+<p>First-time install (or reinstall):</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-07-20 <span class="at">--hard</span></span></code></pre></div></div>
+<p>Subsequent runs (reuses existing <code>basilisk/</code> if same
+ref):</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-07-20</span></code></pre></div></div>
+<blockquote>
+<p><strong>Note</strong>: Replace <code>v2026-07-20</code> with the <a href="https://github.com/comphy-lab/basilisk-C/releases" rel="noopener noreferrer">latest release
+tag</a>.</p>
+</blockquote>
+<h2 id="shell-requirements">Shell Requirements</h2>
+<p>The runners and shell libraries require <strong>bash 4.2 or
+newer</strong> for associative arrays and <code>declare -g</code>.
+Hamilton, Snellius and any current Linux workstation satisfy this. On
+macOS the system <code>/bin/bash</code> is 3.2 and has never been
+supported; install a current bash (for example
+<code>brew install bash</code>) and run the scripts with that.</p>
+<h2 id="repository-structure">Repository Structure</h2>
+<div class="repository-structure">
+<ul>
+<li><strong><a href="simulationCases" rel="noopener noreferrer">simulationCases/</a></strong> -
+Main simulation code
+<ul>
+<li><strong><a href="simulationCases/coalescenceBubble.c.html" rel="noopener noreferrer">coalescenceBubble.c</a></strong>
+- General driver: finite Rr, arbitrary χ</li>
+<li><strong><a href="simulationCases/burstingBubbleInfiniteRr.c.html" rel="noopener noreferrer">burstingBubbleInfiniteRr.c</a></strong>
+- Rr→∞ driver, arbitrary χ: foot.dat + every component + jet
+history</li>
+<li><strong><a href="simulationCases/coalescenceBubble-tag.c.html" rel="noopener noreferrer">coalescenceBubble-tag.c</a></strong>
+- Shape tracking (swimming-bubbles project)</li>
+</ul></li>
+<li><strong><a href="src-local" rel="noopener noreferrer">src-local/</a></strong> - Custom
+Basilisk headers
+<ul>
+<li><strong><a href="src-local/two-phase-tag.h.html" rel="noopener noreferrer">two-phase-tag.h</a></strong> -
+Two-phase flow with interface tagging</li>
+<li><strong><a href="src-local/parse_params.sh.html" rel="noopener noreferrer">parse_params.sh</a></strong> -
+Parameter file parsing library</li>
+<li><strong><a href="src-local/solver_args.sh.html" rel="noopener noreferrer">solver_args.sh</a></strong> -
+Canonical 25-argument solver contract</li>
+</ul></li>
+<li><strong><a href="postProcess" rel="noopener noreferrer">postProcess/</a></strong> -
+Post-processing tools
+<ul>
+<li><strong><a href="postProcess/getData-generic.c.html" rel="noopener noreferrer">getData-generic.c</a></strong>
+- Field extraction on structured grids</li>
+<li><strong><a href="postProcess/getFacet.c.html" rel="noopener noreferrer">getFacet.c</a></strong> - Interface
+geometry extraction</li>
+<li><strong><a href="postProcess/getCOM.c.html" rel="noopener noreferrer">getCOM.c</a></strong> -
+Center of mass extraction</li>
+<li><strong><a href="postProcess/Video-generic.py.html" rel="noopener noreferrer">Video-generic.py</a></strong> -
+Frame-by-frame visualization pipeline</li>
+<li><strong><a href="postProcess/render_contour_pulse.py.html" rel="noopener noreferrer">render_contour_pulse.py</a></strong>
+- Render lightweight live contour interfaces</li>
+</ul></li>
+<li><strong><a href="BayesianWorkflow" rel="noopener noreferrer">BayesianWorkflow/</a></strong> -
+Bayesian contour campaign state machine
+<ul>
+<li><strong><a href="BayesianWorkflow/contour_campaign.py.html" rel="noopener noreferrer">contour_campaign.py</a></strong>
+- Propose, submit, collect, and gate iterations</li>
+<li><strong><a href="BayesianWorkflow/materialize_cases.py.html" rel="noopener noreferrer">materialize_cases.py</a></strong>
+- Validate proposals against initial shapes</li>
+<li><strong><a href="BayesianWorkflow/result_quality.py.html" rel="noopener noreferrer">result_quality.py</a></strong>
+- Compute KE/facet corruption evidence</li>
+<li><strong><a href="BayesianWorkflow/run_one_contour_case.sh.html" rel="noopener noreferrer">run_one_contour_case.sh</a></strong>
+- Run and classify one OpenMP case</li>
+</ul></li>
+<li><strong><a href="runSimulation.sh.html" rel="noopener noreferrer">runSimulation.sh</a></strong> - Single case
+runner (OpenMP/MPI)</li>
+<li><strong><a href="runParameterSweep.sh.html" rel="noopener noreferrer">runParameterSweep.sh</a></strong> -
+Parameter sweep runner</li>
+<li><strong><a href="runPostProcess-Ncases.sh.html" rel="noopener noreferrer">runPostProcess-Ncases.sh</a></strong>
+- Batch post-processing runner</li>
+<li><strong><a href="default.params.html" rel="noopener noreferrer">default.params</a></strong> -
+Single-case configuration</li>
+<li><strong><a href="sweep.params.html" rel="noopener noreferrer">sweep.params</a></strong> -
+Sweep configuration template</li>
+<li><strong><a href="runSweepSnellius.sbatch.html" rel="noopener noreferrer">runSweepSnellius.sbatch</a></strong>
+- SLURM script for Snellius HPC</li>
+<li><strong><a href="runSweepHamilton.sbatch.html" rel="noopener noreferrer">runSweepHamilton.sbatch</a></strong>
+- Legacy sequential MPI runner</li>
+<li><strong><a href="runBurstingBubbleInfiniteRr.sbatch.html" rel="noopener noreferrer">runBurstingBubbleInfiniteRr.sbatch</a></strong>
+- Packed Rr→∞ ladder (Snellius, genoa)</li>
+<li><strong><a href="runContourHamilton.sbatch.html" rel="noopener noreferrer">runContourHamilton.sbatch</a></strong>
+- Packed 16-case Hamilton runner</li>
+<li><strong><a href="runContourSnellius.sbatch.html" rel="noopener noreferrer">runContourSnellius.sbatch</a></strong>
+- Packed 16-case Snellius (genoa) runner</li>
+<li><strong><a href="runContourLocal.sh.html" rel="noopener noreferrer">runContourLocal.sh</a></strong> - Bounded
+local-systemd/OpenMP runner</li>
+<li><strong><a href="docs" rel="noopener noreferrer">docs/</a></strong> - Authored public reports
+(Markdown, LaTeX, PDF)</li>
+<li><strong><a href=".github/docs" rel="noopener noreferrer">.github/docs/</a></strong> -
+Generated GitHub Pages site (do not hand-edit)</li>
+</ul>
+</div>
+<h2 id="simulation-files">Simulation Files</h2>
+<p>This project contains three simulation drivers:</p>
+<h3 id="coalescencebubble.c-primary">coalescenceBubble.c (Primary)</h3>
+<p>The main simulation file used for all production runs. Outputs: -
+<code>i dt t ke Xc Vcm</code> (6 columns)</p>
+<h3 id="burstingbubbleinfiniterr.c">burstingBubbleInfiniteRr.c</h3>
+<p>The <span class="math inline">\(R_r \to \infty\)</span> driver for
+arbitrary wall clearance <span class="math inline">\(\chi\)</span> —
+near-wall half-space (<span class="math inline">\(\chi \ll 1\)</span>,
+<code>wallClearance</code> small) through bulk (<span class="math inline">\(\chi \to \infty\)</span>,
+<code>wallClearance = -1</code>). Wraps <code>coalescenceBubble.c</code>
+(same solver stack, same argv contract) and adds the jet-foot series
+(<code>foot.dat</code>), a per-component census
+(<code>components.log</code>), the jet time series
+(<code>jet.log</code>, including the jet radius at the
+undisturbed-surface station), and <code>DETACH_STOP=0</code> so every
+case runs to its horizon. Supersedes the former
+<code>halfspaceJet.c</code> and
+<code>burstingBubbleDropMap.c</code>.</p>
+<h3 id="coalescencebubble-tag.c-different-project">coalescenceBubble-tag.c
+(different project)</h3>
+<p>Belongs to the <strong>swimming-bubbles</strong> project (currently
+awaiting Detlef’s review); it lives here for historical reasons only.
+Interface tagging for detailed shape tracking of the largest connected
+bubble region. Outputs: - <code>i dt t ke Xc Vcm Re ZNp ZSp</code> (9
+columns) - <code>Re</code>: Equatorial radius at center of mass -
+<code>ZNp</code>: North pole position (positive x on axis) -
+<code>ZSp</code>: South pole position (negative x on axis)</p>
+<p><strong>Note:</strong> Finite-<span class="math inline">\(R_r\)</span> cases run with
+<code>coalescenceBubble.c</code>; <span class="math inline">\(R_r \to
+\infty\)</span> cases (any <span class="math inline">\(\chi\)</span>)
+run with <code>burstingBubbleInfiniteRr.c</code>. The
+<code>-tag.c</code> variant belongs to the swimming-bubbles project.</p>
+<h2 id="why-coalescencebubble.c-not-coalescencebubble-tag.c">Why
+coalescenceBubble.c (not coalescenceBubble-tag.c)</h2>
+<p>The running scripts use <code>coalescenceBubble.c</code> because:</p>
+<ol type="1">
+<li><strong><code>distance.h</code> is incompatible with MPI</strong> -
+The <code>distance.h</code> header (used for computing initial
+conditions from shape files) cannot be compiled with
+<code>-D_MPI=1</code></li>
+<li><strong>OpenMP is compatible</strong> - <code>distance.h</code>
+works fine with OpenMP (<code>-fopenmp</code>)</li>
+<li><strong>Two-stage execution</strong> - We first run briefly with
+OpenMP to generate the restart file with initial conditions, then run
+the full simulation with MPI (which restores from the restart file,
+bypassing <code>distance.h</code>)</li>
+</ol>
+<p>The <code>coalescenceBubble-tag.c</code> file additionally uses
+<code>tag.h</code> for tracking shape metrics, which adds complexity not
+needed for basic coalescence studies.</p>
+<h2 id="running-with-scripts-recommended">Running with Scripts
+(Recommended)</h2>
+<h3 id="single-case">Single Case</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Serial execution (both stages: OpenMP for restart, then serial)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runSimulation.sh</span> default.params</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># MPI execution (Stage 1: OpenMP, Stage 2: MPI)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runSimulation.sh</span> <span class="at">--mpi</span> <span class="at">--cores</span> 8 default.params</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Compile only (check for errors)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runSimulation.sh</span> <span class="at">--compile-only</span> default.params</span></code></pre></div></div>
+<h3 id="parameter-sweep">Parameter Sweep</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Dry run (see parameter combinations)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runParameterSweep.sh</span> <span class="at">--dry-run</span></span></code></pre></div></div>
+<p>Sweep files are read as data, never executed. Each non-comment line
+must be one of:</p>
+<ul>
+<li><code>BASE_CONFIG=&lt;path&gt;</code>: characters
+<code>[A-Za-z0-9._/+-]</code>, not starting with <code>-</code>;</li>
+<li><code>CASE_START=&lt;NNNN&gt;</code> and
+<code>CASE_END=&lt;NNNN&gt;</code>: integers 1000–9999;</li>
+<li><code>OUTPUT_TEMPLATE=&lt;template&gt;</code> (optional): characters
+<code>[A-Za-z0-9._/+{}-]</code>, not starting with <code>-</code>. Only
+the <code>generate_sweep_cases</code> library function in
+<code>src-local/parse_params.sh</code> uses it (<code>{name}</code>
+becomes the value of <code>SWEEP_name</code>); the launchers accept and
+ignore it;</li>
+<li><code>SWEEP_&lt;name&gt;=&lt;v1&gt;,&lt;v2&gt;,...</code>:
+<code>&lt;name&gt;</code> is an identifier other than
+<code>CaseNo</code>; each value uses <code>[A-Za-z0-9._+-]</code> and
+may start with <code>-</code> only before a digit or <code>.</code>
+(e.g.&nbsp;<code>-1.5</code>).</li>
+</ul>
+<p>Any other line is rejected before cases are generated, in both the
+local and the cluster launchers.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Run all combinations (serial)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runParameterSweep.sh</span> sweep.params</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Run with MPI (8 cores per case)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runParameterSweep.sh</span> <span class="at">--mpi</span> <span class="at">--cores</span> 8 sweep.params</span></code></pre></div></div>
+<h3 id="hpc-snellius">HPC (Snellius)</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Submit parameter sweep to SLURM</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">sbatch</span> runSweepSnellius.sbatch</span></code></pre></div></div>
+<h3 id="bayesian-contour-campaign">Bayesian contour campaign</h3>
+<p>The rearmable contour workflow uses batches of 16 simulations.
+Hamilton and Snellius each run one 16-case Slurm allocation; the local
+backend launches a user-systemd unit and executes three cases at a time
+by default. Each case receives eight OpenMP threads, so the workstation
+default is 24 concurrent threads. The local runner enforces a hard
+48-thread ceiling through <code>CONTOUR_MAX_THREADS</code> and uses no
+MPI. The simulation detects the first persistent leading-tip detachment
+during runtime, writes <code>classification.status</code>, and stops
+after a component above the configured radius cutoff persists for three
+checks. It is labelled as an injected drop only when its volume-weighted
+axial velocity is positive at pinch-off. A zero or negative velocity is
+no-drop; later Rayleigh–Plateau breakup along the jet is deliberately
+excluded. The contour-case observation horizon is <code>t=1.0</code> by
+default.</p>
+<p>The campaign controller requires a Bayesian Contour Predictor
+checkout with the <code>--x-candidates</code> interface
+(AnjaliML/Bayesian-Contour-Predictor PR #3 or a later release).
+Initialise from a canonical seed and exclude any known
+configuration-confounded column before proposing:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">module</span> load python/3.10.8</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> BayesianWorkflow/contour_campaign.py <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--campaign-root</span> /nobackup/<span class="va">$USER</span>/drop-injection-confined <span class="dt">\</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--project-root</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--predictor-root</span> /nobackup/<span class="va">$USER</span>/Bayesian-Contour-Predictor <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  init <span class="at">--seed</span> NumConfinementSweep-0.csv <span class="at">--exclude-x</span> 8</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> BayesianWorkflow/contour_campaign.py <span class="dt">\</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--campaign-root</span> /nobackup/<span class="va">$USER</span>/drop-injection-confined <span class="dt">\</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--project-root</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--predictor-root</span> /nobackup/<span class="va">$USER</span>/Bayesian-Contour-Predictor <span class="dt">\</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  advance <span class="at">--submit</span></span></code></pre></div></div>
+<p>On a controlled Linux workstation, select the local backend
+explicitly:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> BayesianWorkflow/contour_campaign.py <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--campaign-root</span> /path/to/drop-injection-confined <span class="dt">\</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--project-root</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--predictor-root</span> /path/to/Bayesian-Contour-Predictor <span class="dt">\</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--backend</span> local <span class="dt">\</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  advance <span class="at">--submit</span></span></code></pre></div></div>
+<p><code>runContourLocal.sh</code> compiles against the ref-locked
+Basilisk sources under the project and uses a host-built
+<code>qcc</code>. Set <code>CONTOUR_QCC</code> only when
+<code>qcc</code> is not on the non-interactive <code>PATH</code>. Its
+rolling queue launches a new case as soon as a worker finishes.
+Machine-wide per-CPU locks prevent independent contour units from
+binding over one another. <code>CONTOUR_CPU_START</code> and
+<code>CONTOUR_CPU_COUNT</code> select the shared physical-core pool; the
+workstation defaults use CPUs 0–23, leaving CPUs 24–31 free for
+interactive work. Do not count SMT siblings as extra CFD cores without a
+measured scaling benefit.</p>
+<p><code>advance --submit</code> is idempotent. It collects only
+complete 16-row result tables, submits the next batch, stops for manual
+selection after iteration 8, and stops permanently at the configured
+final iteration. Radius-ratio proposals are confined to
+<code>simulationCases/DataFiles/</code>; post-hoc rounding is rejected
+because it changes acquisition scores.</p>
+<p>At the iteration-8 checkpoint, generate (but do not approve) the
+review file with <code>propose-manual-batch</code>, edit it only for an
+explicit physics or information-gain reason, then install it with
+<code>approve-manual-batch</code>. A failed or timed-out allocation
+remains unresolved; after inspection, <code>retry --submit</code>
+creates a clean <code>attempt-NN</code> directory containing only
+unresolved cases at adjacent, non-colliding Oh values (1% steps by
+default). Every replacement is recorded in
+<code>replacements.csv</code>; superseded evidence stays auditable but
+can never be promoted under the new coordinate. Collection merges
+resolved labels across attempts in the original 16-case order without
+overwriting earlier evidence.</p>
+<p>Contour runs can enable the feature-driven drill with
+<code>CONTOUR_DRILL_AMR=1</code>. The controller begins at a configured
+lower level and uses persistent target-region curvature demand to arm.
+Before ARM, the entire domain is capped at
+<code>CONTOUR_DRILL_START</code>; after ARM, <code>MAXlevel</code> is
+released only in the capillary-wave, focusing and jet band while the
+parent-bubble exterior remains capped at
+<code>CONTOUR_DRILL_FOCUS</code>. FIRE records persistent tip advance
+for diagnostics. The public defaults are conservative; the drill is off
+unless a campaign explicitly enables it. Calibrate labels and first-drop
+radii against fixed-level references before production. Rayleigh–Plateau
+component counts are not drill triggers.</p>
+<p><code>CONTOUR_DRILL_REGIONAL_ONLY=1</code> is the conservative mode:
+the complete wave/focus/jet band remains at <code>MAXlevel</code> for
+the whole run and only the parent bubble exterior is capped. Use this
+when dynamic pre-jet coarsening changes a boundary label or first-drop
+size.</p>
+<h3 id="half-space-asymptote-rr---infinity">Half-space asymptote
+(<code>Rr -&gt; infinity</code>)</h3>
+<p>The large-radius limit is not represented by an arbitrarily large
+second bubble. It is a unit bubble coalescing with a locally flat
+gas–liquid interface. The reusable <code>Bo0.0000.dat</code> geometry is
+generated from the Bursting-Bubble sphere–plane construction:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> postProcess/generate_Bo0_IC.py <span class="dt">\</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--delta</span> 0.01 <span class="at">--rmax</span> 32 <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--out</span> simulationCases/DataFiles/Bo0.0000.dat</span></code></pre></div></div>
+<p>Run this limit as a separate anchor with <code>x=inf</code> in its
+<code>cases.csv</code>; do not feed it into Bayesian acquisition.
+<code>CONTOUR_WALL_CLEARANCE=0.027</code> matches the physical
+south-pole clearance of the finite-map runs at nominal
+<code>zWall=0.05</code>. The solver retains the canonical
+Bursting-Bubble right boundary at <code>x=4</code>, giving
+<code>L0=min(zWall+6,16)=6.0472</code>. At Level 11 the 0.027 wall film
+spans about 9.15 cells. Keep the map-wide physical detection threshold
+<code>dropRadiusMin=0.015625</code>; do not silently shrink it when the
+half-space domain is narrowed.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_GEOMETRY_MODE</span><span class="op">=</span>halfspace <span class="dt">\</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_WALL_CLEARANCE</span><span class="op">=</span>0.027 <span class="dt">\</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_MAXLEVEL</span><span class="op">=</span>11 <span class="dt">\</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_DROP_RADIUS_MIN</span><span class="op">=</span>0.015625 <span class="dt">\</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_THREADS_PER_CASE</span><span class="op">=</span>8 <span class="dt">\</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_WORKERS</span><span class="op">=</span>2 <span class="dt">\</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CONTOUR_MAX_THREADS</span><span class="op">=</span>48 <span class="dt">\</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runContourLocal.sh</span> /path/to/halfspace-anchor-batch</span></code></pre></div></div>
+<p>Plot the resolved half-space transition at <code>1/Rr=0</code>. The
+<code>x=inf</code> sentinel is accepted only by
+<code>geometryMode=halfspace</code>; finite-radius materialisation still
+requires an exact <code>InitialConditionRr-*.dat</code> match.</p>
+<h3 id="near-symmetric-radius-ratios-rr-in-1-1.15">Near-symmetric radius
+ratios (<code>Rr</code> in <code>(1, ~1.15)</code>)</h3>
+<p><code>InitialConditionRr-*.dat</code> files are generated by <a href="https://github.com/comphy-lab/Circles-in-contact" rel="noopener noreferrer"><code>Circles-in-contact</code></a>’s
+<code>generate_initial_condition.py</code>, which places a regularised
+capillary-bridge fillet of radius <code>delta</code> between the two
+circles (curvature scales as <code>~1/delta</code>). Every
+<code>InitialConditionRr-*.dat</code> in this repository uses
+<code>delta=0.023</code> <strong>except</strong>
+<code>Rr = 1.02, 1.05, 1.07, 1.10</code>, which use
+<code>delta=0.1</code>.</p>
+<p>Reason: <code>delta=0.023</code> gives these four points (the closest
+finite radius ratios to the exactly-symmetric <code>Rr=1</code> case) a
+fillet curvature sharp enough to blow up the pressure Poisson solve
+within the first ~100 timesteps (<code>t&lt;0.013</code>), regardless of
+drill settings, wisp-removal, or parallelism (ruled out
+serial-vs-parallel: identical crash timestep either way).
+<code>Rr=1</code> itself is unaffected (256 historical runs, all clean).
+<code>delta=0.1</code> resolves all four cleanly to <code>t=1</code>;
+<code>delta=0.05</code> was tested and is insufficient (still fails, in
+some cases earlier than the unpatched <code>delta=0.023</code> run).
+Regenerate with:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> generate_initial_condition.py <span class="at">--delta</span> 0.1 <span class="at">--Rr</span> 1.02,1.05,1.07,1.10 <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--data-folder</span> simulationCases/DataFiles</span></code></pre></div></div>
+<p>The original <code>delta=0.023</code> files for these four points are
+archived at
+<code>simulationCases/DataFiles-ORIGINAL-delta0.023-backup-20260715/</code>
+on the Stokes deployment for provenance; they are deterministically
+regenerable via the command above with <code>--delta 0.023</code> and
+are not otherwise unique.</p>
+<p>For a bounded unattended workstation campaign, initialise a fresh
+campaign with explicit numerical and acquisition settings, then run the
+shell driver:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> BayesianWorkflow/contour_campaign.py <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--campaign-root</span> /path/to/confined-l11 <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--project-root</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--predictor-root</span> /path/to/Bayesian-Contour-Predictor <span class="dt">\</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--backend</span> inline init <span class="dt">\</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--seed</span> /path/to/resolved-seed.csv <span class="dt">\</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--final-iteration</span> 20 <span class="at">--no-manual-checkpoint</span> <span class="dt">\</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--case-id-start</span> 6000 <span class="at">--n-new</span> 14 <span class="at">--n-repeats</span> 2 <span class="dt">\</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--max-level</span> 11 <span class="at">--drop-radius-min</span> 0.015625 <span class="dt">\</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--workers</span> 6 <span class="at">--threads-per-case</span> 4 <span class="at">--max-threads</span> 48 <span class="dt">\</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--unit-prefix</span> dropinj-l11 <span class="at">--allow-unbracketed-edges</span> <span class="dt">\</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--posterior-samples</span> 64</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runContourCampaignLoop.sh</span> <span class="dt">\</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  /path/to/confined-l11 <span class="dt">\</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  /path/to/Bayesian-Contour-Predictor</span></code></pre></div></div>
+<p>Run the driver in a detached <code>tmux</code> session. Its inline
+backend avoids depending on login-session-scoped user-systemd services.
+The driver permits one selective retry of unresolved cases, then stops
+with <code>needs_attention</code>. It never reruns resolved cases. Full
+per-batch measurements, including first-persistent-detachment radius and
+volume, are retained under <code>measurements/</code>; the four-column
+<code>completed/</code> tables remain predictor input.</p>
+<p>New Hamilton result rows include <code>max_ke</code>,
+<code>facet_lines</code>, <code>quality_state</code>, and
+<code>quality_reason</code>. A row fails the conservative corruption
+gate when its maximum kinetic energy exceeds 1000, its latest interface
+has more than 8000 nonblank facet lines, or either evidence source is
+missing/non-finite. Failed rows remain auditable in their attempt but
+are not promoted or counted as resolved. Rows without quality columns
+are backfilled from retained attempt case evidence; archived legacy
+tables with no retained <code>cases/</code> tree remain valid unless
+manually quarantined.</p>
+<p>Manual review can quarantine one exact piece of evidence by creating
+<code>quality-quarantine.csv</code> in the campaign root:</p>
+<div class="code-block-container"><pre class="csv"><code>iteration,attempt,caseId,reason
+1,1,5000,corrupt interface confirmed by visual review</code></pre></div>
+<p>The exclusion applies only to that iteration, attempt, and case; a
+clean retry of the same case remains eligible for collection.</p>
+<p>For a full-node launch test, override the production header without
+editing the file:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">sbatch</span> <span class="at">-p</span> test <span class="at">--time</span><span class="op">=</span>00:15:00 runContourHamilton.sbatch <span class="dt">\</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  /path/to/campaign/iterations/iteration-01</span></code></pre></div></div>
+<p>On Snellius the equivalent launcher takes the initial-shape directory
+as a second argument and forwards any remaining options to
+<code>materialize_cases.py</code>, so a campaign pins its resolution and
+geometry at submission time rather than by editing the script. The
+accounting project is not hardcoded:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">sbatch</span> <span class="at">-A</span> <span class="op">&lt;</span>account<span class="op">&gt;</span> runContourSnellius.sbatch <span class="dt">\</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  /scratch-shared/<span class="op">&lt;</span>user<span class="op">&gt;</span>/campaign/iterations/iteration-01 <span class="dt">\</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  /scratch-shared/<span class="op">&lt;</span>user<span class="op">&gt;</span>/campaign/DataFiles <span class="dt">\</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--MAXlevel</span> 14 <span class="at">--tmax</span> 1.0 <span class="at">--dropRadiusMin</span> 0.021005127</span></code></pre></div></div>
+<h3 id="post-processing">Post-Processing</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Process multiple cases with default settings</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runPostProcess-Ncases.sh</span> 3000 3001 3002</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Process a range of cases</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runPostProcess-Ncases.sh</span> 3000-3010</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Process with 8 CPUs and custom snapshot count</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--CPUs</span> 8 <span class="at">--nGFS</span> 100 3000</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Skip video encoding (only generate frames)</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--skip-video-encode</span> 3000</span></code></pre></div></div>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Dry run to preview commands</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runPostProcess-Ncases.sh</span> <span class="at">--dry-run</span> 3000</span></code></pre></div></div>
+<p><strong>C Helper Tools</strong> (must be compiled before
+running):</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getFacet.c <span class="at">-o</span> postProcess/getFacet <span class="at">-lm</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getData-generic.c <span class="at">-o</span> postProcess/getData-generic <span class="at">-lm</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> postProcess/getCOM.c <span class="at">-o</span> postProcess/getCOM <span class="at">-lm</span></span></code></pre></div></div>
+<ul>
+<li><code>getFacet</code>: Extracts interface facets using PLIC
+reconstruction</li>
+<li><code>getData-generic</code>: Samples velocity/strain-rate fields on
+structured grids</li>
+<li><code>getCOM</code>: Computes center of mass position and
+velocity</li>
+</ul>
+<p><strong>Output locations:</strong> -
+<code>simulationCases/&lt;CaseNo&gt;/Video/</code> - PNG frames -
+<code>simulationCases/&lt;CaseNo&gt;/&lt;CaseNo&gt;_COMData.csv</code> -
+COM time series -
+<code>simulationCases/&lt;CaseNo&gt;/&lt;CaseNo&gt;.mp4</code> - Encoded
+video</p>
+<h3 id="command-line-parameters">Command Line Parameters</h3>
+<p>The simulation takes 6 arguments:
+<code>OhOut RhoIn Rr MAXlevel tmax zWall</code> - <code>OhOut</code>:
+Ohnesorge number for outer fluid, based on the small-bubble radius
+<code>R_s</code> (e.g., 1e-2) - <code>RhoIn</code>: Density ratio
+inner/outer (e.g., 1e-3) - <code>Rr</code>: Radius ratio
+<code>R_l/R_s</code> with <code>R_s = 1</code> and
+<code>R_l = Rr</code>; available values: 1.00, 1.50, 2.00, 4.00, 8.00
+(matching DataFiles) - <code>MAXlevel</code>: Maximum refinement level
+(e.g., 10) - <code>tmax</code>: Maximum simulation time (e.g., 40.0) -
+<code>zWall</code>: Wall position (e.g., 0.01)</p>
+<h2 id="running-manually-legacy">Running Manually (Legacy)</h2>
+<p>There are two ways to run the codes:</p>
+<ol type="1">
+<li>Using the vanilla basilisk method:</li>
+</ol>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
+<ol start="2" type="1">
+<li>Using the makefile (can be interactively run using bview
+browser):</li>
+</ol>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CFLAGS</span><span class="op">=</span>-DDISPLAY=-1 <span class="fu">make</span> coalescenceBubble.tst</span></code></pre></div></div>
+<p>Check the localhost on coalescenceBubble/display.html. something
+like: <a href="https://basilisk.fr/three.js/editor/index.html?ws://localhost:7100" rel="noopener noreferrer">https://basilisk.fr/three.js/editor/index.html?ws://localhost:7100</a>
+and run interactively.</p>
+<h3 id="to-run-using-openmp-please-use-the-flag--fopenmp">To run using
+openMP, please use the flag -fopenmp</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span> <span class="at">-fopenmp</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
+<p><strong>Note:</strong> The code will not directly work with openmpi
+(with -D_MPI flag and mpirun). To do that, please follow the procedure
+we use:</p>
+<ol type="1">
+<li>Run the following for a few timesteps (stop using tmax=1e-2 or
+so)</li>
+</ol>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span> <span class="at">-fopenmp</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./coalescenceBubble</span> 1e-2 1e-3 1.00 12 1e-2 0.05</span></code></pre></div></div>
+<p>This will generate a “restart” file</p>
+<ol start="2" type="1">
+<li>Do not delete the restart file. Now you can use mpirun, like:</li>
+</ol>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CC99</span><span class="op">=</span><span class="st">'mpicc -std=c99'</span> <span class="ex">qcc</span> <span class="at">-I..</span>/src-local <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> coalescenceBubble.c <span class="at">-o</span> coalescenceBubble <span class="at">-lm</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">mpirun</span> <span class="at">-np</span> 8 ./coalescenceBubble 1e-2 1e-3 1.00 12 1.5 0.05</span></code></pre></div></div>
+<h2 id="generated-documentation">Generated Documentation</h2>
+<h3 id="root-directory">Root Directory</h3>
+<ul>
+<li><a href="default.params.html" rel="noopener noreferrer">default.params</a></li>
+<li><a href="runBurstingBubbleInfiniteRr.sbatch.html" rel="noopener noreferrer">runBurstingBubbleInfiniteRr.sbatch</a></li>
+<li><a href="runContourCampaignLoop.sh.html" rel="noopener noreferrer">runContourCampaignLoop.sh</a></li>
+<li><a href="runContourHamilton.sbatch.html" rel="noopener noreferrer">runContourHamilton.sbatch</a></li>
+<li><a href="runContourLocal.sh.html" rel="noopener noreferrer">runContourLocal.sh</a></li>
+<li><a href="runContourSnellius.sbatch.html" rel="noopener noreferrer">runContourSnellius.sbatch</a></li>
+<li><a href="runInfiniteRrDeltaAnchor.sbatch.html" rel="noopener noreferrer">runInfiniteRrDeltaAnchor.sbatch</a></li>
+<li><a href="runInfiniteRrRestart.sbatch.html" rel="noopener noreferrer">runInfiniteRrRestart.sbatch</a></li>
+<li><a href="runInfiniteRrStackProbe.sbatch.html" rel="noopener noreferrer">runInfiniteRrStackProbe.sbatch</a></li>
+<li><a href="runParameterSweep.sh.html" rel="noopener noreferrer">runParameterSweep.sh</a></li>
+<li><a href="runPostProcess-Ncases.sh.html" rel="noopener noreferrer">runPostProcess-Ncases.sh</a></li>
+<li><a href="runSimulation.sh.html" rel="noopener noreferrer">runSimulation.sh</a></li>
+<li><a href="runSweepHamilton-serial.sbatch.html" rel="noopener noreferrer">runSweepHamilton-serial.sbatch</a></li>
+<li><a href="runSweepHamilton.sbatch.html" rel="noopener noreferrer">runSweepHamilton.sbatch</a></li>
+<li><a href="runSweepSnellius-serial.sbatch.html" rel="noopener noreferrer">runSweepSnellius-serial.sbatch</a></li>
+<li><a href="runSweepSnellius.sbatch.html" rel="noopener noreferrer">runSweepSnellius.sbatch</a></li>
+<li><a href="sweep.params.html" rel="noopener noreferrer">sweep.params</a></li>
+</ul>
+<h3 id="postprocess">postProcess</h3>
+<ul>
+<li><a href="postProcess/Video-generic.py.html" rel="noopener noreferrer">postProcess/Video-generic.py</a></li>
+<li><a href="postProcess/dropMapHarvest.py.html" rel="noopener noreferrer">postProcess/dropMapHarvest.py</a></li>
+<li><a href="postProcess/fitDropMapLadder.py.html" rel="noopener noreferrer">postProcess/fitDropMapLadder.py</a></li>
+<li><a href="postProcess/fitJetKq.py.html" rel="noopener noreferrer">postProcess/fitJetKq.py</a></li>
+<li><a href="postProcess/generate_Bo0_IC.py.html" rel="noopener noreferrer">postProcess/generate_Bo0_IC.py</a></li>
+<li><a href="postProcess/generate_finiteRr_IC.py.html" rel="noopener noreferrer">postProcess/generate_finiteRr_IC.py</a></li>
+<li><a href="postProcess/getCOM.c.html" rel="noopener noreferrer">postProcess/getCOM.c</a></li>
+<li><a href="postProcess/getData-generic.c.html" rel="noopener noreferrer">postProcess/getData-generic.c</a></li>
+<li><a href="postProcess/getFacet.c.html" rel="noopener noreferrer">postProcess/getFacet.c</a></li>
+<li><a href="postProcess/getJetFoot-halfspace.c.html" rel="noopener noreferrer">postProcess/getJetFoot-halfspace.c</a></li>
+<li><a href="postProcess/render_contour_pulse.py.html" rel="noopener noreferrer">postProcess/render_contour_pulse.py</a></li>
+</ul>
+<h3 id="simulationcases">simulationCases</h3>
+<ul>
+<li><a href="simulationCases/burstingBubbleInfiniteRr.c.html" rel="noopener noreferrer">simulationCases/burstingBubbleInfiniteRr.c</a></li>
+<li><a href="simulationCases/coalescenceBubble-tag.c.html" rel="noopener noreferrer">simulationCases/coalescenceBubble-tag.c</a></li>
+<li><a href="simulationCases/coalescenceBubble.c.html" rel="noopener noreferrer">simulationCases/coalescenceBubble.c</a></li>
+</ul>
+<h3 id="src-local">src-local</h3>
+<ul>
+<li><a href="src-local/adapt_wavelet_limited.h.html" rel="noopener noreferrer">src-local/adapt_wavelet_limited.h</a></li>
+<li><a href="src-local/basilisk_version.sh.html" rel="noopener noreferrer">src-local/basilisk_version.sh</a></li>
+<li><a href="src-local/jetFoot.h.html" rel="noopener noreferrer">src-local/jetFoot.h</a></li>
+<li><a href="src-local/parse_params.sh.html" rel="noopener noreferrer">src-local/parse_params.sh</a></li>
+<li><a href="src-local/solver_args.sh.html" rel="noopener noreferrer">src-local/solver_args.sh</a></li>
+<li><a href="src-local/sweep_utils.sh.html" rel="noopener noreferrer">src-local/sweep_utils.sh</a></li>
+<li><a href="src-local/two-phase-tag.h.html" rel="noopener noreferrer">src-local/two-phase-tag.h</a></li>
+</ul>
+
             </div>
         </main>
 
