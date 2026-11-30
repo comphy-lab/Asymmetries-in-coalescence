@@ -13,6 +13,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "src-local" / "basilisk_pin.sh"
 LEGACY = ROOT / "src-local" / "basilisk_version.sh"
+# generate_docs.py imports its sibling html_safety module and needs nh3.
+DOCS_SCRIPTS = ROOT / ".github" / "scripts"
+sys.path.insert(0, str(DOCS_SCRIPTS))
+DOCS_DEPS = importlib.util.find_spec("nh3") is not None
 CURRENT = "v2026-07-20"
 OLD = "v2026-01-13"
 LAUNCHERS = (
@@ -292,6 +296,7 @@ class PinTests(unittest.TestCase):
         self.assertIn("does not embed", result.stderr)
         self.assertFalse(marker.exists())
 
+    @unittest.skipUnless(DOCS_DEPS, "docs dependency nh3 is not installed")
     def test_docs_installer_uses_component_pin_and_refuses_unsafe_install(self):
         spec = importlib.util.spec_from_file_location("generate_docs", ROOT / ".github/scripts/generate_docs.py")
         module = importlib.util.module_from_spec(spec)
@@ -371,6 +376,7 @@ class PinTests(unittest.TestCase):
                     self.assertEqual(data["basilisk_pin_file"], "basilisk-legacy.ref")
                     self.assertEqual(data["basilisk_ref"], OLD)
 
+    @unittest.skipUnless(DOCS_DEPS, "docs dependency nh3 is not installed")
     def test_docs_main_and_build_propagate_generation_failure(self):
         spec = importlib.util.spec_from_file_location("generate_docs", ROOT / ".github/scripts/generate_docs.py")
         module = importlib.util.module_from_spec(spec)
